@@ -4,7 +4,10 @@ const MESI = ["gennaio", "febbraio", "marzo", "aprile", "maggio", "giugno", "lug
   "agosto", "settembre", "ottobre", "novembre", "dicembre"];
 const meseOra = new Date().getMonth() + 1;
 
-let sughi = [], filtro = "tutti";
+const FILTRI = ["tutti", "stagione", "congelare"];
+// Il filtro scelto si ricorda (nell'indirizzo e nella sessione), così tornando dal dettaglio resta selezionato
+const salvato = location.hash.slice(1) || sessionStorage.getItem("sughi.filtro");
+let sughi = [], filtro = FILTRI.includes(salvato) ? salvato : "tutti";
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -34,6 +37,7 @@ function render() {
   if (!session) return;
   $("user-email").textContent = session.user.email;
   $("sottotitolo").textContent = `Un sugo per ogni verdura di ${MESI[meseOra - 1]}. Tocca un sugo per ingredienti e ricetta.`;
+  render();
   document.body.style.visibility = "visible";
 
   const { data, error } = await db.from("sughi").select("id, nome, verdura, mesi, descrizione, pasta, tempo_min, congelare").order("verdura");
@@ -50,6 +54,8 @@ $("filtro").addEventListener("click", (e) => {
   const b = e.target.closest("button[data-f]");
   if (!b) return;
   filtro = b.dataset.f;
+  sessionStorage.setItem("sughi.filtro", filtro);
+  history.replaceState(null, "", "#" + filtro);
   render();
 });
 $("logout").addEventListener("click", logout);

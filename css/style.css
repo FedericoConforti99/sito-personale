@@ -235,3 +235,27 @@ a.tile.link:hover { transform: translateY(-2px); border-color: #d9c9b2; box-shad
 .profilo .campo span { display: block; font-size: 0.8rem; color: var(--muted); margin-bottom: 4px; }
 .profilo .campo strong { font-weight: 500; overflow-wrap: anywhere; }
 header.top { min-height: 69px; }
+
+/* ---------- Acquisti di gruppo ---------- */
+.ag-toolbar { margin-top: 20px; }
+.ag-lista { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 16px; }
+.ag-lista > p { grid-column: 1 / -1; }
+.tile.ag { display: flex; flex-direction: column; gap: 10px; }
+.tile.ag h3 { margin: 0; font-size: 1.35rem; }
+.tile.ag p { margin: 0; }
+.tile.ag.chiuso { opacity: .75; }
+.ag-meta { font-size: 0.85rem; }
+.ag-meta strong { color: var(--text); font-weight: 600; }
+.ag-totale { font-size: 0.95rem; }
+.ag-barra { height: 8px; background: var(--soft); border-radius: 999px; overflow: hidden; margin-top: 6px; }
+.ag-barra span { display: block; height: 100%; background: var(--accent); border-radius: 999px; }
+.ag-partecipanti { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); font-size: 0.9rem; }
+.ag-partecipanti li { display: flex; justify-content: space-between; gap: 12px; padding: 7px 0; border-bottom: 1px solid var(--line); }
+.ag-partecipanti li em { color: var(--muted); font-style: normal; font-size: 0.82rem; }
+.ag-partecipanti li strong { white-space: nowrap; font-weight: 600; }
+.ag-partecipanti li.mia { color: var(--accent-dark); }
+.ag-azioni { margin-top: auto; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.ag-azioni button.sm { margin-left: 0; }
+.ag-aderisci { display: flex; flex-wrap: wrap; gap: 8px; width: 100%; }
+.ag-aderisci input { margin: 0; padding: 8px 10px; font-size: 16px; flex: 1 1 110px; min-width: 0; }
+.ag-aderisci button { width: auto; padding: 8px 14px; margin: 0; }

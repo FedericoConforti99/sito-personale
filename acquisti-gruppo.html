@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Acquisti di gruppo</title>
+  <link rel="stylesheet" href="css/style.css?v=3">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/config.js"></script>
+</head>
+<body style="visibility:hidden">
+  <header class="top">
+    <a class="back" href="home.html">← Home</a>
+    <a class="avatar" id="avatar" href="profilo.html" aria-label="Il mio profilo"></a>
+  </header>
+
+  <main>
+    <h2>Acquisti di gruppo</h2>
+    <p class="muted">Proponi una quantità minima di qualcosa da comprare all'ingrosso: gli altri aggiungono la loro parte e si fa un ordine unico a prezzo migliore.</p>
+
+    <form id="form-nome" class="todo-form" hidden autocomplete="off">
+      <label for="nome" class="sr-only">Il tuo nome</label>
+      <input id="nome" type="text" maxlength="60" placeholder="Come ti chiami? Lo vedranno gli altri" required>
+      <button type="submit">Salva</button>
+    </form>
+
+    <div class="toolbar ag-toolbar">
+      <div class="filters" id="filtri">
+        <button type="button" class="chip active" data-f="aperti">Aperti</button>
+        <button type="button" class="chip" data-f="miei">I miei</button>
+        <button type="button" class="chip" data-f="chiusi">Chiusi</button>
+      </div>
+      <button type="button" class="primary-sm" id="nuovo">+ Proponi un acquisto</button>
+    </div>
+
+    <p class="error" id="load-error" role="alert"></p>
+    <div id="lista" class="ag-lista" aria-live="polite"><p class="muted">Caricamento…</p></div>
+  </main>
+
+  <dialog id="dlg-acquisto">
+    <form id="form-acquisto" method="dialog">
+      <h3 id="dlg-titolo">Proponi un acquisto</h3>
+      <label for="a-prodotto">Prodotto</label>
+      <input id="a-prodotto" maxlength="120" placeholder="Es. carne di manzo macinata" required>
+      <label for="a-descrizione">Dettagli (facoltativo)</label>
+      <textarea id="a-descrizione" rows="2" maxlength="1000" placeholder="Taglio, qualità, come ci si divide il ritiro…"></textarea>
+      <div class="row2">
+        <div><label for="a-quantita">La tua quantità minima</label><input id="a-quantita" type="number" min="0.01" step="any" inputmode="decimal" required></div>
+        <div><label for="a-unita">Unità</label>
+          <select id="a-unita"><option value="kg">kg</option><option value="pz">pezzi</option><option value="conf">confezioni</option><option value="l">litri</option></select></div>
+      </div>
+      <div class="row2">
+        <div><label for="a-obiettivo">Totale per il prezzo all'ingrosso</label><input id="a-obiettivo" type="number" min="0.01" step="any" inputmode="decimal" placeholder="Facoltativo"></div>
+        <div><label for="a-prezzo">Prezzo stimato € per unità</label><input id="a-prezzo" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Facoltativo"></div>
+      </div>
+      <div class="row2">
+        <div><label for="a-fornitore">Fornitore</label><input id="a-fornitore" maxlength="120" placeholder="Facoltativo"></div>
+        <div><label for="a-scadenza">Adesioni entro il</label><input id="a-scadenza" type="date"></div>
+      </div>
+      <p class="error" id="dlg-errore" role="alert"></p>
+      <div class="actions">
+        <button type="button" class="ghost" id="annulla">Annulla</button>
+        <button type="submit" id="salva">Pubblica</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="js/auth.js"></script>
+  <script src="js/acquisti-gruppo.js?v=1"></script>
+</body>
+</html>

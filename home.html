@@ -4,22 +4,23 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Home</title>
-  <link rel="stylesheet" href="css/style.css?v=2">
+  <link rel="stylesheet" href="css/style.css?v=3">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="js/config.js"></script>
 </head>
 <body style="visibility:hidden">
   <header class="top">
-    <a class="avatar" href="profilo.html" aria-label="Il mio profilo">F</a>
+    <a class="avatar" id="avatar" href="profilo.html" aria-label="Il mio profilo">F</a>
   </header>
 
   <main>
-    <h2>Ciao Federico</h2>
+    <h2 id="saluto">Ciao Federico</h2>
 
     <div class="grid">
       <a class="tile link" href="sughi.html"><h3>Casa: sughi</h3><p>Sughi e secondi di stagione</p></a>
       <a class="tile link" href="offerte-casa.html"><h3>Casa: offerte</h3><p>Cashback e spendi e riprendi ancora validi</p></a>
       <a class="tile link" href="cose-da-fare.html"><h3>Cose da fare</h3><p>La tua lista: tocca una voce per barrarla</p></a>
+      <a class="tile link" href="acquisti-gruppo.html"><h3>Acquisti di gruppo</h3><p>Ordini all'ingrosso condivisi con gli altri</p></a>
       <a class="tile link" href="candidature.html"><h3>Candidature</h3><p>Radar offerte di lavoro</p></a>
     </div>
   </main>
@@ -29,6 +30,11 @@
     (async () => {
       const session = await requireSession();
       if (!session) return;
+      const nome = session.user.user_metadata?.nome;
+      if (nome) {
+        document.getElementById("saluto").textContent = "Ciao " + nome;
+        document.getElementById("avatar").textContent = nome.trim().charAt(0).toUpperCase();
+      }
       document.body.style.visibility = "visible";
     })();
 

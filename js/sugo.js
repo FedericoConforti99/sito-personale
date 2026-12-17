@@ -1,0 +1,56 @@
+// Dettaglio di un sugo: legge una riga di public.sughi (RLS: solo il tuo utente)
+
+const MESI = ["gen", "feb", "mar", "apr", "mag", "giu", "lug", "ago", "set", "ott", "nov", "dic"];
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const asList = (a) => (Array.isArray(a) ? a : []);
+
+function render(s) {
+  document.title = s.nome;
+  const info = [
+    s.tempo_min && `<span><b>${s.tempo_min}</b> min</span>`,
+    s.porzioni && `<span><b>${s.porzioni}</b> persone</span>`,
+    s.difficolta && `<span>${esc(s.difficolta)}</span>`,
+    s.pasta && `<span>${esc(s.pasta)}</span>`,
+  ].filter(Boolean).join("");
+  const mesi = asList(s.mesi).map((m) => MESI[m - 1]).filter(Boolean).join(", ");
+
+  $("ricetta").innerHTML = `
+    <span class="verdura">${esc(s.verdura)}${mesi ? ` · di stagione: ${esc(mesi)}` : ""}</span>
+    <h2>${esc(s.nome)}</h2>
+    ${s.descrizione ? `<p class="lead">${esc(s.descrizione)}</p>` : ""}
+    <div class="info">${info}</div>
+
+    <section class="tile">
+      <h3>Ingredienti</h3>
+      <ul class="ingredienti">${asList(s.ingredienti).map((i) => `<li>${esc(i)}</li>`).join("")}</ul>
+    </section>
+
+    <section class="tile">
+      <h3>Ricetta</h3>
+      <ol class="passi">${asList(s.procedimento).map((p) => `<li>${esc(p)}</li>`).join("")}</ol>
+    </section>
+
+    ${s.consiglio ? `<p class="consiglio"><b>Consiglio:</b> ${esc(s.consiglio)}</p>` : ""}`;
+}
+
+(async () => {
+  const session = await requireSession();
+  if (!session) return;
+  $("user-email").textContent = session.user.email;
+  document.body.style.visibility = "visible";
+
+  const id = new URLSearchParams(location.search).get("id");
+  if (!id) { $("ricetta").innerHTML = `<p class="muted">Nessun sugo selezionato. <a class="back" href="sughi.html">Torna alla lista</a></p>`; return; }
+
+  const { data, error } = await db.from("sughi").select("*").eq("id", id).maybeSingle();
+  if (error || !data) {
+    $("load-error").textContent = error ? "Non riesco a caricare la ricetta: " + error.message : "Sugo non trovato.";
+    $("ricetta").innerHTML = "";
+    return;
+  }
+  render(data);
+})();
+
+$("logout").addEventListener("click", logout);

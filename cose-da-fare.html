@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cose da fare</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/config.js"></script>
+</head>
+<body style="visibility:hidden">
+  <header class="top">
+    <a class="back" href="home.html">← Home</a>
+    <div class="right">
+      <span id="user-email"></span>
+      <button id="logout" type="button">Esci</button>
+    </div>
+  </header>
+
+  <main>
+    <h2>Cose da fare</h2>
+    <p class="muted">Tocca una voce quando l'hai fatta: viene barrata. Toccala di nuovo per riattivarla.</p>
+
+    <form id="nuova" class="todo-form" autocomplete="off">
+      <label for="testo" class="sr-only">Nuova cosa da fare</label>
+      <input id="testo" type="text" maxlength="500" placeholder="Aggiungi una cosa da fare…" enterkeyhint="done" required>
+      <button type="submit" id="aggiungi">Aggiungi</button>
+    </form>
+
+    <p class="error" id="load-error" role="alert"></p>
+    <ul id="lista" class="todo-lista" aria-live="polite">
+      <li class="muted todo-vuoto">Caricamento…</li>
+    </ul>
+    <button type="button" id="pulisci" class="ghost sm todo-pulisci" hidden>Elimina le voci fatte</button>
+  </main>
+
+  <script src="js/auth.js"></script>
+  <script src="js/cose-da-fare.js"></script>
+</body>
+</html>

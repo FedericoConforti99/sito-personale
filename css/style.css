@@ -184,3 +184,22 @@ a.tile.link:hover { transform: translateY(-2px); box-shadow: 0 6px 18px rgba(0,0
 .offerta .piede { margin-top: auto; padding-top: 8px; display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 0.85rem; }
 .offerta .piede a { color: var(--accent); text-decoration: none; font-weight: 500; white-space: nowrap; }
 .offerta .urgente { color: #a32020; font-weight: 600; }
+
+/* ---------- Cose da fare ---------- */
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.todo-form { display: flex; gap: 8px; margin: 16px 0 4px; }
+.todo-form input { margin: 0; flex: 1; min-width: 0; font-size: 16px; }
+.todo-form button { width: auto; padding: 11px 18px; }
+.todo-lista { list-style: none; margin: 8px 0 0; padding: 0; background: var(--card); border-radius: var(--radius); box-shadow: 0 2px 10px rgba(0,0,0,.05); overflow: hidden; }
+.todo-vuoto { padding: 16px 18px; }
+.todo { display: flex; align-items: stretch; border-bottom: 1px solid #eef0f3; }
+.todo:last-child { border-bottom: 0; }
+.todo button { border-radius: 0; background: transparent; color: var(--text); font-weight: 400; -webkit-tap-highlight-color: transparent; }
+.todo-toggle { flex: 1; display: flex; align-items: center; gap: 12px; text-align: left; padding: 14px 6px 14px 18px; min-height: 52px; font-size: 1rem; }
+.todo-toggle:hover, .todo-elimina:hover { background: #f7f8fa; }
+.todo-check { flex: none; width: 24px; height: 24px; border: 2px solid #c3c8d0; border-radius: 50%; display: grid; place-items: center; font-size: 0.85rem; font-weight: 700; color: #fff; }
+.todo-testo { overflow-wrap: anywhere; line-height: 1.35; }
+.todo-elimina { width: 52px; flex: none; padding: 0; font-size: 1.4rem; color: var(--muted) !important; }
+.todo.fatta .todo-check { background: #2e7d32; border-color: #2e7d32; }
+.todo.fatta .todo-testo { text-decoration: line-through; color: var(--muted); }
+.todo-pulisci { margin: 14px 0 0; }

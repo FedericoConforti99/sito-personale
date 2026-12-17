@@ -77,9 +77,11 @@ dd.ko { color: var(--warn); font-weight: 600; }
 .btn { font: 600 .88rem var(--f-body); text-decoration: none; padding: 8px 14px; border-radius: 8px; display: inline-flex; align-items: center; gap: 6px; cursor: pointer; border: 1px solid transparent; }
 .btn.primary { background: var(--accent); color: var(--surface); }
 .btn.ghost { background: transparent; border-color: var(--line); color: var(--ink); }
-select { font: 600 .85rem var(--f-body); padding: 8px 28px 8px 12px; border-radius: 8px; border: 1px solid var(--line); color: var(--ink); cursor: pointer;
+select { font: 600 .88rem var(--f-body); line-height: inherit; padding: 8px 28px; border-radius: 8px; border: 1px solid var(--line); color: var(--ink); cursor: pointer;
+  text-align: center; text-align-last: center; -moz-text-align-last: center;
   appearance: none; -webkit-appearance: none; field-sizing: content;
-  background: var(--surface) url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'><path d='M1 1l4 4 4-4' fill='none' stroke='%239aa3b3' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/></svg>") no-repeat right 10px center; }
+  background: transparent url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'><path d='M1 1l4 4 4-4' fill='none' stroke='%239aa3b3' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/></svg>") no-repeat right 10px center; }
+select option { color: #1c2230; background: #ffffff; }
 .confirm { width: 100%; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: .88rem; background: var(--accent-soft); border-radius: 8px; padding: 8px 10px; }
 .confirm button { font: 600 .82rem var(--f-body); padding: 5px 10px; border-radius: 6px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; }
 

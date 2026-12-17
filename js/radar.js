@@ -132,7 +132,7 @@ function fitSelects() {
     const cs = getComputedStyle(sel);
     ctx.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
     const txt = sel.options[sel.selectedIndex]?.text || "";
-    sel.style.width = Math.ceil(ctx.measureText(txt).width) + 42 + "px";
+    sel.style.width = Math.ceil(ctx.measureText(txt).width) + 58 + "px";
   });
 }
 

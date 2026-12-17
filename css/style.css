@@ -259,3 +259,8 @@ header.top { min-height: 69px; }
 .ag-aderisci { display: flex; flex-wrap: wrap; gap: 8px; width: 100%; }
 .ag-aderisci input { margin: 0; padding: 8px 10px; font-size: 16px; flex: 1 1 110px; min-width: 0; }
 .ag-aderisci button { width: auto; padding: 8px 14px; margin: 0; }
+
+/* Campi data su iOS Safari: hanno una larghezza minima propria e sbordano a destra */
+input[type="date"] { -webkit-appearance: none; appearance: none; display: block; min-width: 0; max-width: 100%; min-height: 46px; text-align: left; }
+input[type="date"]::-webkit-date-and-time-value { text-align: left; }
+.row2 > * { min-width: 0; }

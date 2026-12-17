@@ -13,7 +13,16 @@ const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const diStagione = (s) => Array.isArray(s.mesi) && s.mesi.includes(meseOra);
 
+function renderChips() {
+  document.querySelectorAll("#filtro button").forEach((b) => {
+    const on = b.dataset.f === filtro;
+    b.classList.toggle("active", on);
+    b.setAttribute("aria-pressed", on);
+  });
+}
+
 function render() {
+  renderChips();
   const lista = filtro === "stagione" ? sughi.filter(diStagione)
     : filtro === "congelare" ? sughi.filter((s) => s.congelare) : sughi;
   $("lista").innerHTML = lista.length
@@ -24,12 +33,6 @@ function render() {
         <span class="tempo">${s.tempo_min ? `${s.tempo_min} min` : ""}</span>
       </a>`).join("")
     : `<p class="muted">Nessun sugo ${filtro === "stagione" ? `per ${MESI[meseOra - 1]}` : filtro === "congelare" ? "da congelare" : "salvato"} per ora.</p>`;
-
-  document.querySelectorAll("#filtro button").forEach((b) => {
-    const on = b.dataset.f === filtro;
-    b.classList.toggle("active", on);
-    b.setAttribute("aria-pressed", on);
-  });
 }
 
 (async () => {
@@ -37,7 +40,7 @@ function render() {
   if (!session) return;
   $("user-email").textContent = session.user.email;
   $("sottotitolo").textContent = `Un sugo per ogni verdura di ${MESI[meseOra - 1]}. Tocca un sugo per ingredienti e ricetta.`;
-  render();
+  renderChips();
   document.body.style.visibility = "visible";
 
   const { data, error } = await db.from("sughi").select("id, nome, verdura, mesi, descrizione, pasta, tempo_min, congelare").order("verdura");

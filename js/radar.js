@@ -7,6 +7,7 @@ const STATI = [
 const GIORNI = 14;
 const RAL_MIN = 35000;
 
+const aperte = new Set();
 let rows = [], filtro = "da_valutare", paese = "tutti", periodo = "14g", pending = null;
 
 const $ = (id) => document.getElementById(id);
@@ -76,14 +77,23 @@ function card(r) {
     : `<span class="na">non indicata</span>`;
   const fit = ["alta", "media", "bassa"].includes(r.fit) ? r.fit : "";
 
-  return `<article class="card ${r.stato === "scartata" ? "dim" : ""}">
-    <div class="top">
-      <div style="min-width:0">
-        <p class="role">${url ? `<a class="role-link" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(r.ruolo)}</a>` : esc(r.ruolo)}</p>
-        <p class="company">${esc(r.azienda)}${isNew(r) ? `<span class="pill-new">Nuova</span>` : ""}</p>
-      </div>
-      <div class="fit ${fit}"><strong>${esc(r.punteggio)}</strong><small>${esc(r.fit)}</small></div>
-    </div>
+  const eta = t !== null ? `${Math.max(0, Math.round((Date.now() - t) / 864e5))} gg fa` : "";
+  const riassunto = [esc(r.sede), r.ral ? `<span class="ral">${esc(r.ral)}</span>` : "", eta].filter(Boolean).join(" · ");
+  const open = aperte.has(r.id);
+
+  return `<article class="card ${r.stato === "scartata" ? "dim" : ""} ${open ? "open" : ""}">
+    <button type="button" class="toggle" data-toggle="${esc(r.id)}" aria-expanded="${open}">
+      <span class="top">
+        <span style="min-width:0">
+          <span class="role">${esc(r.ruolo)}</span>
+          <span class="company">${esc(r.azienda)}${isNew(r) ? `<span class="pill-new">Nuova</span>` : ""}</span>
+          ${riassunto ? `<span class="summary">${riassunto}</span>` : ""}
+        </span>
+        <span class="fit ${fit}"><strong>${esc(r.punteggio)}</strong><small>${esc(r.fit)}</small></span>
+      </span>
+      <span class="more">${open ? "Mostra meno" : "Mostra dettagli"}<span class="chev" aria-hidden="true"></span></span>
+    </button>
+    ${open ? `<div class="details">
     <dl>
       <dt>Sede</dt><dd>${esc(r.sede)}</dd>
       <dt>Contratto</dt><dd>${esc(r.contratto)}</dd>
@@ -94,6 +104,7 @@ function card(r) {
     </dl>
     <div class="lists">${list("Punti a favore", r.pro)}${list("Da considerare", r.gap)}</div>
     ${r.nota ? `<p class="note">${esc(r.nota)}</p>` : ""}
+    </div>` : ""}
     <div class="actions">
       ${url ? `<a class="btn primary" href="${esc(url)}" target="_blank" rel="noopener noreferrer" data-apply="${esc(r.id)}">Candidati</a>
       <a class="btn ghost" href="${esc(url)}" target="_blank" rel="noopener noreferrer">Vedi annuncio ↗</a>` : ""}
@@ -146,6 +157,8 @@ async function setStato(id, stato) {
 /* ---------- Eventi ---------- */
 
 document.addEventListener("click", (e) => {
+  const tg = e.target.closest("[data-toggle]");
+  if (tg) { const id = rows.find((x) => String(x.id) === tg.dataset.toggle)?.id; if (id !== undefined) { aperte.has(id) ? aperte.delete(id) : aperte.add(id); render(); } return; }
   const f = e.target.closest("[data-f]"); if (f) { filtro = f.dataset.f; render(); return; }
   const p = e.target.closest("[data-p]"); if (p) { paese = p.dataset.p; render(); return; }
   const per = e.target.closest("[data-per]"); if (per) { periodo = per.dataset.per; render(); return; }

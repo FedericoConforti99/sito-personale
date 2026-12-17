@@ -38,18 +38,25 @@ h1 { font-family: var(--f-display); font-weight: 600; font-size: 1.75rem; margin
 .filters button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--surface); }
 button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
-.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); grid-auto-rows: 1fr; gap: 16px; align-items: stretch; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 12px; align-items: start; }
 @media (max-width: 420px) { .grid { grid-template-columns: 1fr; } }
 
-.card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 18px; display: flex; flex-direction: column; gap: 12px; min-width: 0; container: card / inline-size; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; min-width: 0; container: card / inline-size; }
 .card.dim { opacity: .62; }
 .top { display: flex; justify-content: space-between; align-items: start; gap: 12px; }
-.role-link { color: inherit; text-decoration: none; }
-.role-link:hover { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+.toggle { all: unset; display: grid; gap: 6px; cursor: pointer; border-radius: 8px; }
+.toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+.toggle:hover .role { color: var(--accent); }
+.toggle .role, .toggle .company, .toggle .summary { display: block; }
+.summary { color: var(--muted); font-size: .86rem; margin-top: 2px; }
+.more { display: inline-flex; align-items: center; gap: 6px; font-size: .8rem; font-weight: 600; color: var(--accent); }
+.chev { width: 7px; height: 7px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg) translate(-2px, -2px); }
+.card.open .chev { transform: rotate(-135deg) translate(-2px, -2px); }
+.details { display: grid; gap: 10px; }
 .role { font-family: var(--f-display); font-weight: 500; font-size: 1.08rem; line-height: 1.3; margin: 0; }
 .company { color: var(--muted); margin: 2px 0 0; font-weight: 600; }
 .pill-new { font: 600 .68rem var(--f-body); text-transform: uppercase; letter-spacing: .06em; background: var(--accent-soft); color: var(--accent); padding: 2px 7px; border-radius: 6px; margin-left: 8px; vertical-align: 1px; }
-.fit { flex: none; text-align: center; border-radius: 10px; padding: 6px 10px; min-width: 64px; }
+.fit { flex: none; text-align: center; border-radius: 10px; padding: 5px 9px; min-width: 58px; }
 .fit strong { display: block; font-family: var(--f-mono); font-size: 1.15rem; line-height: 1.1; }
 .fit small { font-size: .68rem; text-transform: uppercase; letter-spacing: .08em; font-weight: 600; }
 .fit.alta { background: var(--good-soft); color: var(--good); }
@@ -70,15 +77,15 @@ dd.ko { color: var(--warn); font-weight: 600; }
 .lists ul { margin: 0; padding-left: 18px; }
 .note { font-size: .88rem; background: var(--accent-soft); border-radius: 8px; padding: 8px 10px; margin: 0; }
 
-.actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; border-top: 1px solid var(--line); padding-top: 12px; margin-top: auto; }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; border-top: 1px solid var(--line); padding-top: 10px; }
 @container card (max-width: 420px) {
-  .actions > .btn { flex: 1 1 100%; justify-content: center; }
+  .actions > .btn { flex: 1 1 auto; justify-content: center; }
 }
-.btn { font: 600 .88rem var(--f-body); text-decoration: none; padding: 8px 14px; border-radius: 8px; display: inline-flex; align-items: center; gap: 6px; cursor: pointer; border: 1px solid transparent; }
+.btn { font: 600 .85rem var(--f-body); text-decoration: none; padding: 6px 12px; border-radius: 8px; display: inline-flex; align-items: center; gap: 6px; cursor: pointer; border: 1px solid transparent; }
 .btn.primary { background: var(--accent); color: var(--surface); }
 .btn.ghost { background: transparent; border-color: var(--line); color: var(--ink); }
 /* Menu stato: etichetta centrata (stile bottone) con il vero <select> invisibile sopra */
-.sel { position: relative; padding: 8px 28px; cursor: pointer; justify-content: center; text-align: center;
+.sel { position: relative; padding: 6px 28px; cursor: pointer; justify-content: center; text-align: center;
   background: transparent url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'><path d='M1 1l4 4 4-4' fill='none' stroke='%239aa3b3' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/></svg>") no-repeat right 10px center; }
 .sel:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
 .sel select { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer;

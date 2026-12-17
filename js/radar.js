@@ -100,9 +100,10 @@ function card(r) {
       ${url ? `<a class="btn primary" href="${esc(url)}" target="_blank" rel="noopener noreferrer" data-apply="${esc(r.id)}">Candidati</a>
       <a class="btn ghost" href="${esc(url)}" target="_blank" rel="noopener noreferrer">Vedi annuncio ↗</a>` : ""}
       ${cv}
-      <select data-stato="${esc(r.id)}" aria-label="Stato candidatura">
-        ${STATI.map(([k, v]) => `<option value="${k}" ${k === r.stato ? "selected" : ""}>${v}</option>`).join("")}
-      </select>
+      <label class="btn ghost sel"><span>${esc(STATI.find(([k]) => k === r.stato)?.[1] || r.stato)}</span>
+        <select data-stato="${esc(r.id)}" aria-label="Stato candidatura">
+          ${STATI.map(([k, v]) => `<option value="${k}" ${k === r.stato ? "selected" : ""}>${v}</option>`).join("")}
+        </select></label>
       ${conf}
     </div>
   </article>`;
@@ -121,19 +122,6 @@ function render() {
   if (!idonee.length) { grid.innerHTML = `<div class="empty">Nessuna offerta ancora.</div>`; return; }
   if (!vis.length) { grid.innerHTML = `<div class="empty">Nessuna offerta con questi filtri. ${periodo === "14g" ? "Prova «Data non indicata» o «Tutte le date»." : ""}</div>`; return; }
   grid.innerHTML = vis.map(card).join("");
-  fitSelects();
-}
-
-// Ripiego per i browser senza "field-sizing: content": il menu stato è largo quanto il testo scelto
-function fitSelects() {
-  if (window.CSS && CSS.supports("field-sizing", "content")) return;
-  const ctx = document.createElement("canvas").getContext("2d");
-  document.querySelectorAll("select[data-stato]").forEach((sel) => {
-    const cs = getComputedStyle(sel);
-    ctx.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
-    const txt = sel.options[sel.selectedIndex]?.text || "";
-    sel.style.width = Math.ceil(ctx.measureText(txt).width) + 58 + "px";
-  });
 }
 
 /* ---------- Dati ---------- */

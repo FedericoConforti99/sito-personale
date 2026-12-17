@@ -121,6 +121,19 @@ function render() {
   if (!idonee.length) { grid.innerHTML = `<div class="empty">Nessuna offerta ancora.</div>`; return; }
   if (!vis.length) { grid.innerHTML = `<div class="empty">Nessuna offerta con questi filtri. ${periodo === "14g" ? "Prova «Data non indicata» o «Tutte le date»." : ""}</div>`; return; }
   grid.innerHTML = vis.map(card).join("");
+  fitSelects();
+}
+
+// Ripiego per i browser senza "field-sizing: content": il menu stato è largo quanto il testo scelto
+function fitSelects() {
+  if (window.CSS && CSS.supports("field-sizing", "content")) return;
+  const ctx = document.createElement("canvas").getContext("2d");
+  document.querySelectorAll("select[data-stato]").forEach((sel) => {
+    const cs = getComputedStyle(sel);
+    ctx.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+    const txt = sel.options[sel.selectedIndex]?.text || "";
+    sel.style.width = Math.ceil(ctx.measureText(txt).width) + 42 + "px";
+  });
 }
 
 /* ---------- Dati ---------- */

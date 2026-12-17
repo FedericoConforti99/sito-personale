@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Accedi</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/config.js"></script>
+</head>
+<body>
+  <div class="center">
+    <form class="card" id="login-form" novalidate>
+      <h1>Accedi</h1>
+      <p class="sub">Area privata</p>
+
+      <label for="email">Email</label>
+      <input id="email" type="email" autocomplete="username" required>
+
+      <label for="password">Password</label>
+      <input id="password" type="password" autocomplete="current-password" required>
+
+      <p class="error" id="error" role="alert"></p>
+      <button type="submit" id="submit">Entra</button>
+    </form>
+  </div>
+
+  <script src="js/auth.js"></script>
+  <script>
+    const form = document.getElementById("login-form");
+    const errorEl = document.getElementById("error");
+    const btn = document.getElementById("submit");
+
+    // Se sei già loggato, vai direttamente alla home
+    db.auth.getSession().then(({ data }) => {
+      if (data.session) window.location.replace("home.html");
+    });
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      errorEl.textContent = "";
+      btn.disabled = true;
+
+      const { error } = await db.auth.signInWithPassword({
+        email: document.getElementById("email").value.trim(),
+        password: document.getElementById("password").value,
+      });
+
+      if (error) {
+        errorEl.textContent = "Email o password non corrette.";
+        btn.disabled = false;
+        return;
+      }
+      window.location.replace("home.html");
+    });
+  </script>
+</body>
+</html>

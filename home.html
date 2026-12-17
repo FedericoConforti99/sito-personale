@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Home</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/config.js"></script>
+</head>
+<body style="visibility:hidden">
+  <header class="top">
+    <strong>Il mio sito</strong>
+    <div class="right">
+      <span id="user-email"></span>
+      <button id="logout">Esci</button>
+    </div>
+  </header>
+
+  <main>
+    <h2>Ciao 👋</h2>
+    <p>Login funzionante. Queste sezioni verranno aggiunte come pagine separate.</p>
+
+    <div class="grid">
+      <div class="tile soon"><h3>Casa: sughi</h3><p>Prossimamente</p></div>
+      <div class="tile soon"><h3>Offerte casa</h3><p>Prossimamente</p></div>
+      <div class="tile soon"><h3>Candidature</h3><p>Prossimamente</p></div>
+    </div>
+  </main>
+
+  <script src="js/auth.js"></script>
+  <script>
+    (async () => {
+      const session = await requireSession();
+      if (!session) return;
+      document.getElementById("user-email").textContent = session.user.email;
+      document.body.style.visibility = "visible";
+    })();
+
+    document.getElementById("logout").addEventListener("click", logout);
+  </script>
+</body>
+</html>

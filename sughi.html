@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Sughi di stagione</title>
+  <title>Sughi e secondi</title>
   <link rel="stylesheet" href="css/style.css">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="js/config.js"></script>
@@ -18,13 +18,14 @@
   </header>
 
   <main>
-    <h2>Sughi di stagione</h2>
+    <h2>Sughi e secondi</h2>
     <p class="muted" id="sottotitolo">Un sugo per ogni verdura del mese.</p>
 
     <div class="filters" id="filtro" role="group" aria-label="Filtra per stagione">
       <button type="button" class="chip active" data-f="tutti" aria-pressed="true">Tutti</button>
       <button type="button" class="chip" data-f="stagione" aria-pressed="false">Di stagione ora</button>
       <button type="button" class="chip" data-f="congelare" aria-pressed="false">❄️ Da congelare</button>
+      <button type="button" class="chip" data-f="secondi" aria-pressed="false">Secondi</button>
     </div>
 
     <p class="error" id="load-error" role="alert"></p>

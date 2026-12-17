@@ -4,7 +4,7 @@ const MESI = ["gennaio", "febbraio", "marzo", "aprile", "maggio", "giugno", "lug
   "agosto", "settembre", "ottobre", "novembre", "dicembre"];
 const meseOra = new Date().getMonth() + 1;
 
-const FILTRI = ["tutti", "stagione", "congelare"];
+const FILTRI = ["tutti", "stagione", "congelare", "secondi"];
 // Il filtro scelto si ricorda (nell'indirizzo e nella sessione), così tornando dal dettaglio resta selezionato
 const salvato = location.hash.slice(1) || sessionStorage.getItem("sughi.filtro");
 let sughi = [], filtro = FILTRI.includes(salvato) ? salvato : "tutti";
@@ -24,26 +24,27 @@ function renderChips() {
 function render() {
   renderChips();
   const lista = filtro === "stagione" ? sughi.filter(diStagione)
-    : filtro === "congelare" ? sughi.filter((s) => s.congelare) : sughi;
+    : filtro === "congelare" ? sughi.filter((s) => s.congelare)
+    : filtro === "secondi" ? sughi.filter((s) => s.tipo === "secondo") : sughi;
   $("lista").innerHTML = lista.length
     ? lista.map((s) => `
       <a class="riga" href="sugo.html?id=${encodeURIComponent(s.id)}">
-        <span class="nome">${esc(s.nome)}${s.congelare ? ` <span title="Si congela">❄️</span>` : ""}</span>
+        <span class="nome">${esc(s.nome)}${s.tipo === "secondo" ? ` <span class="tipo">secondo</span>` : ""}${s.congelare ? ` <span title="Si congela">❄️</span>` : ""}</span>
         <span class="tag">${esc(s.verdura)}</span>
         <span class="tempo">${s.tempo_min ? `${s.tempo_min} min` : ""}</span>
       </a>`).join("")
-    : `<p class="muted">Nessun sugo ${filtro === "stagione" ? `per ${MESI[meseOra - 1]}` : filtro === "congelare" ? "da congelare" : "salvato"} per ora.</p>`;
+    : `<p class="muted">Nessun sugo ${filtro === "stagione" ? `per ${MESI[meseOra - 1]}` : filtro === "congelare" ? "da congelare" : filtro === "secondi" ? "tra i secondi" : "salvato"} per ora.</p>`;
 }
 
 (async () => {
   const session = await requireSession();
   if (!session) return;
   $("user-email").textContent = session.user.email;
-  $("sottotitolo").textContent = `Un sugo per ogni verdura di ${MESI[meseOra - 1]}. Tocca un sugo per ingredienti e ricetta.`;
+  $("sottotitolo").textContent = `Sughi e secondi con le verdure di ${MESI[meseOra - 1]}. Tocca una ricetta per ingredienti e procedimento.`;
   renderChips();
   document.body.style.visibility = "visible";
 
-  const { data, error } = await db.from("sughi").select("id, nome, verdura, mesi, descrizione, pasta, tempo_min, congelare").order("verdura");
+  const { data, error } = await db.from("sughi").select("id, nome, verdura, mesi, descrizione, pasta, tempo_min, congelare, tipo").order("verdura");
   if (error) {
     $("load-error").textContent = "Non riesco a caricare i sughi: " + error.message;
     $("lista").innerHTML = "";

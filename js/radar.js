@@ -82,17 +82,24 @@ function card(r) {
   const open = aperte.has(r.id);
 
   return `<article class="card ${r.stato === "scartata" ? "dim" : ""} ${open ? "open" : ""}">
-    <button type="button" class="toggle" data-toggle="${esc(r.id)}" aria-expanded="${open}">
-      <span class="top">
-        <span style="min-width:0">
-          <span class="role">${esc(r.ruolo)}</span>
-          <span class="company">${esc(r.azienda)}${isNew(r) ? `<span class="pill-new">Nuova</span>` : ""}</span>
-          ${riassunto ? `<span class="summary">${riassunto}</span>` : ""}
-        </span>
-        <span class="fit ${fit}"><strong>${esc(r.punteggio)}</strong><small>${esc(r.fit)}</small></span>
+    <button type="button" class="toggle" data-toggle="${esc(r.id)}" aria-expanded="${open}" aria-label="${esc(r.ruolo)}: ${open ? "nascondi" : "mostra"} dettagli">
+      <span class="fit ${fit}" title="Aderenza ${esc(r.fit)}">${esc(r.punteggio)}</span>
+      <span class="info">
+        <span class="role">${esc(r.ruolo)}</span>
+        <span class="summary"><b>${esc(r.azienda)}</b>${isNew(r) ? `<span class="pill-new">Nuova</span>` : ""}${riassunto ? ` · ${riassunto}` : ""}</span>
       </span>
-      <span class="more">${open ? "Mostra meno" : "Mostra dettagli"}<span class="chev" aria-hidden="true"></span></span>
+      <span class="chev" aria-hidden="true"></span>
     </button>
+    <div class="actions">
+      ${url ? `<a class="btn primary" href="${esc(url)}" target="_blank" rel="noopener noreferrer" data-apply="${esc(r.id)}">Candidati</a>
+      <a class="btn ghost" href="${esc(url)}" target="_blank" rel="noopener noreferrer">Vedi annuncio ↗</a>` : ""}
+
+      <label class="btn ghost sel"><span>${esc(STATI.find(([k]) => k === r.stato)?.[1] || r.stato)}</span>
+        <select data-stato="${esc(r.id)}" aria-label="Stato candidatura">
+          ${STATI.map(([k, v]) => `<option value="${k}" ${k === r.stato ? "selected" : ""}>${v}</option>`).join("")}
+        </select></label>
+      ${conf}
+    </div>
     ${open ? `<div class="details">
     <dl>
       <dt>Sede</dt><dd>${esc(r.sede)}</dd>
@@ -105,16 +112,6 @@ function card(r) {
     <div class="lists">${list("Punti a favore", r.pro)}${list("Da considerare", r.gap)}</div>
     ${r.nota ? `<p class="note">${esc(r.nota)}</p>` : ""}
     </div>` : ""}
-    <div class="actions">
-      ${url ? `<a class="btn primary" href="${esc(url)}" target="_blank" rel="noopener noreferrer" data-apply="${esc(r.id)}">Candidati</a>
-      <a class="btn ghost" href="${esc(url)}" target="_blank" rel="noopener noreferrer">Vedi annuncio ↗</a>` : ""}
-
-      <label class="btn ghost sel"><span>${esc(STATI.find(([k]) => k === r.stato)?.[1] || r.stato)}</span>
-        <select data-stato="${esc(r.id)}" aria-label="Stato candidatura">
-          ${STATI.map(([k, v]) => `<option value="${k}" ${k === r.stato ? "selected" : ""}>${v}</option>`).join("")}
-        </select></label>
-      ${conf}
-    </div>
   </article>`;
 }
 

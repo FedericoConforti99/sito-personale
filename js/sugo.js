@@ -10,7 +10,7 @@ function render(s) {
   document.title = s.nome;
   const info = [
     s.tempo_min && `<span><b>${s.tempo_min}</b> min</span>`,
-    s.porzioni && `<span><b>${s.porzioni}</b> persone</span>`,
+    s.porzioni && `<span><b>${s.porzioni}</b> porzioni</span>`,
     s.difficolta && `<span>${esc(s.difficolta)}</span>`,
     s.pasta && `<span>${esc(s.pasta)}</span>`,
   ].filter(Boolean).join("");
@@ -32,6 +32,7 @@ function render(s) {
       <ol class="passi">${asList(s.procedimento).map((p) => `<li>${esc(p)}</li>`).join("")}</ol>
     </section>
 
+    ${s.conservazione ? `<p class="consiglio congela"><b>❄️ Come congelarlo:</b> ${esc(s.conservazione)}</p>` : ""}
     ${s.consiglio ? `<p class="consiglio"><b>Consiglio:</b> ${esc(s.consiglio)}</p>` : ""}`;
 }
 

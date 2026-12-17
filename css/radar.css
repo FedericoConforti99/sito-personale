@@ -1,18 +1,13 @@
 /* Grafica "Radar Candidature": schede offerta con punteggio, filtri, stato */
 :root {
   color-scheme: light;
-  --bg: #f4f5f8; --surface: #ffffff; --ink: #1c2230; --muted: #5d6677; --line: #dde1ea;
-  --accent: #3f6fb0; --accent-soft: #e6eef9;
-  --good: #1f7a4d; --good-soft: #e3f3ea; --warn: #9a6400; --warn-soft: #fbf0d9; --bad: #a33a3a; --bad-soft: #f8e4e4;
-  --f-display: "Poppins", "Segoe UI", system-ui, sans-serif;
-  --f-body: "Source Sans 3", "Segoe UI", system-ui, sans-serif;
+  --bg: #f4eee4; --surface: #fffcf7; --ink: #2e2820; --muted: #857869; --line: #e7ddcf;
+  --accent: #8a6a43; --accent-soft: #f1e8da;
+  --good: #4f6b3a; --good-soft: #e3eadb; --warn: #8a6420; --warn-soft: #f6ead0; --bad: #a8432f; --bad-soft: #f5e0da;
+  --f-display: "Cormorant Garamond", Georgia, serif;
+  --f-body: "Inter", "Segoe UI", system-ui, sans-serif;
   --f-mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
 }
-@media (prefers-color-scheme: dark) { :root {
-  color-scheme: dark;
-  --bg: #12161e; --surface: #1a2029; --ink: #e7eaf0; --muted: #9aa3b3; --line: #2c3442;
-  --accent: #7ea6e0; --accent-soft: #1f2d42;
-  --good: #6fcf9a; --good-soft: #17301f; --warn: #e4b458; --warn-soft: #33290f; --bad: #eb8a8a; --bad-soft: #3a1c1c; } }
 
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
@@ -25,7 +20,7 @@ body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--f
 
 .wrap { max-width: 1180px; margin: 0 auto; padding-inline: 16px; padding-block: 28px 48px; display: grid; gap: 22px; }
 header.head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 16px; }
-h1 { font-family: var(--f-display); font-weight: 600; font-size: 1.75rem; margin: 0; letter-spacing: -.01em; text-wrap: balance; }
+h1 { font-family: var(--f-display); font-weight: 600; font-size: 2.2rem; margin: 0; letter-spacing: -.01em; text-wrap: balance; }
 .sub { color: var(--muted); margin: 2px 0 0; }
 .tally { display: flex; flex-wrap: wrap; gap: 8px; }
 .tally span { font-family: var(--f-mono); font-size: .8rem; padding: 4px 10px; border-radius: 999px; background: var(--surface); border: 1px solid var(--line); color: var(--muted); }
@@ -53,7 +48,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outlin
 .chev { width: 7px; height: 7px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg) translate(-2px, -2px); }
 .card.open .chev { transform: rotate(-135deg) translate(-2px, -2px); }
 .details { display: grid; gap: 10px; }
-.role { font-family: var(--f-display); font-weight: 500; font-size: 1.08rem; line-height: 1.3; margin: 0; }
+.role { font-family: var(--f-display); font-weight: 600; font-size: 1.3rem; line-height: 1.3; margin: 0; }
 .company { color: var(--muted); margin: 2px 0 0; font-weight: 600; }
 .pill-new { font: 600 .68rem var(--f-body); text-transform: uppercase; letter-spacing: .06em; background: var(--accent-soft); color: var(--accent); padding: 2px 7px; border-radius: 6px; margin-left: 8px; vertical-align: 1px; }
 .fit { flex: none; text-align: center; border-radius: 10px; padding: 5px 9px; min-width: 58px; }
@@ -86,11 +81,11 @@ dd.ko { color: var(--warn); font-weight: 600; }
 .btn.ghost { background: transparent; border-color: var(--line); color: var(--ink); }
 /* Menu stato: etichetta centrata (stile bottone) con il vero <select> invisibile sopra */
 .sel { position: relative; padding: 6px 28px; cursor: pointer; justify-content: center; text-align: center;
-  background: transparent url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'><path d='M1 1l4 4 4-4' fill='none' stroke='%239aa3b3' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/></svg>") no-repeat right 10px center; }
+  background: transparent url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'><path d='M1 1l4 4 4-4' fill='none' stroke='%23a89a88' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/></svg>") no-repeat right 10px center; }
 .sel:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
 .sel select { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer;
   appearance: none; -webkit-appearance: none; font-size: 16px; }
-.sel select option { color: #1c2230; background: #ffffff; }
+.sel select option { color: #2e2820; background: #fffcf7; }
 .confirm { width: 100%; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: .88rem; background: var(--accent-soft); border-radius: 8px; padding: 8px 10px; }
 .confirm button { font: 600 .82rem var(--f-body); padding: 5px 10px; border-radius: 6px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; }
 

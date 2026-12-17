@@ -64,8 +64,6 @@ function card(r) {
   const url = safeUrl(r.url);
   const ral = r.ral ? `<span class="ral">${esc(r.ral)}</span>` : `<span class="na">non indicata</span>`;
   const list = (t, a) => { a = asList(a); return a.length ? `<div><h3>${t}</h3><ul>${a.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>` : ""; };
-  const cv = safeUrl(r.cv_url)
-    ? `<a class="btn ghost" href="${esc(safeUrl(r.cv_url))}" target="_blank" rel="noopener noreferrer">CV su misura${r.cv_lingua ? " · " + esc(r.cv_lingua) : ""}</a>` : "";
   const conf = pending === r.id
     ? `<div class="confirm">Hai inviato la candidatura?
         <button type="button" data-yes="${esc(r.id)}">Sì, segna come inviata</button>
@@ -99,7 +97,7 @@ function card(r) {
     <div class="actions">
       ${url ? `<a class="btn primary" href="${esc(url)}" target="_blank" rel="noopener noreferrer" data-apply="${esc(r.id)}">Candidati</a>
       <a class="btn ghost" href="${esc(url)}" target="_blank" rel="noopener noreferrer">Vedi annuncio ↗</a>` : ""}
-      ${cv}
+
       <label class="btn ghost sel"><span>${esc(STATI.find(([k]) => k === r.stato)?.[1] || r.stato)}</span>
         <select data-stato="${esc(r.id)}" aria-label="Stato candidatura">
           ${STATI.map(([k, v]) => `<option value="${k}" ${k === r.stato ? "selected" : ""}>${v}</option>`).join("")}

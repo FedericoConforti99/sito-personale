@@ -4,7 +4,7 @@ const MESI = ["gennaio", "febbraio", "marzo", "aprile", "maggio", "giugno", "lug
   "agosto", "settembre", "ottobre", "novembre", "dicembre"];
 const meseOra = new Date().getMonth() + 1;
 
-let sughi = [], filtro = "stagione";
+let sughi = [], filtro = "tutti";
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -15,11 +15,10 @@ function render() {
     : filtro === "congelare" ? sughi.filter((s) => s.congelare) : sughi;
   $("lista").innerHTML = lista.length
     ? lista.map((s) => `
-      <a class="tile link sugo" href="sugo.html?id=${encodeURIComponent(s.id)}">
-        <span class="verdura">${esc(s.verdura)}${s.congelare ? " · ❄️ si congela" : ""}</span>
-        <h3>${esc(s.nome)}</h3>
-        <p>${esc(s.descrizione)}</p>
-        <p class="meta">${s.tempo_min ? `${s.tempo_min} min` : ""}${s.pasta ? ` · ${esc(s.pasta)}` : ""}</p>
+      <a class="riga" href="sugo.html?id=${encodeURIComponent(s.id)}">
+        <span class="nome">${esc(s.nome)}${s.congelare ? ` <span title="Si congela">❄️</span>` : ""}</span>
+        <span class="tag">${esc(s.verdura)}</span>
+        <span class="tempo">${s.tempo_min ? `${s.tempo_min} min` : ""}</span>
       </a>`).join("")
     : `<p class="muted">Nessun sugo ${filtro === "stagione" ? `per ${MESI[meseOra - 1]}` : filtro === "congelare" ? "da congelare" : "salvato"} per ora.</p>`;
 

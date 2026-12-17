@@ -22,13 +22,13 @@
     <p class="muted" id="sottotitolo">Un sugo per ogni verdura del mese.</p>
 
     <div class="filters" id="filtro" role="group" aria-label="Filtra per stagione">
-      <button type="button" class="chip active" data-f="stagione" aria-pressed="true">Di stagione ora</button>
+      <button type="button" class="chip active" data-f="tutti" aria-pressed="true">Tutti</button>
+      <button type="button" class="chip" data-f="stagione" aria-pressed="false">Di stagione ora</button>
       <button type="button" class="chip" data-f="congelare" aria-pressed="false">❄️ Da congelare</button>
-      <button type="button" class="chip" data-f="tutti" aria-pressed="false">Tutti</button>
     </div>
 
     <p class="error" id="load-error" role="alert"></p>
-    <div id="lista" class="grid" aria-live="polite">
+    <div id="lista" class="lista-sughi" aria-live="polite">
       <p class="muted">Caricamento dei sughi…</p>
     </div>
   </main>

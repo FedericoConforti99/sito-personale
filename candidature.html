@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Candidature</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/config.js"></script>
+</head>
+<body style="visibility:hidden">
+  <header class="top">
+    <strong><a href="home.html" class="back">← Home</a> &nbsp; Candidature</strong>
+    <div class="right">
+      <span id="user-email"></span>
+      <button id="logout">Esci</button>
+    </div>
+  </header>
+
+  <main class="wide">
+    <div class="toolbar">
+      <div class="filters" id="filters"></div>
+      <button class="primary-sm" id="btn-new">+ Nuova candidatura</button>
+    </div>
+
+    <p class="error" id="list-error" role="alert"></p>
+    <p class="muted" id="empty" hidden>Nessuna candidatura. Aggiungi la prima con il pulsante in alto.</p>
+
+    <div class="table-wrap">
+      <table id="table" hidden>
+        <thead>
+          <tr>
+            <th>Data</th><th>Azienda</th><th>Ruolo</th><th>Stato</th><th>Fonte</th><th></th>
+          </tr>
+        </thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+  </main>
+
+  <!-- Form aggiungi / modifica -->
+  <dialog id="dlg">
+    <form id="form" method="dialog" novalidate>
+      <h3 id="dlg-title">Nuova candidatura</h3>
+
+      <div class="row2">
+        <div><label for="f-azienda">Azienda *</label><input id="f-azienda" required></div>
+        <div><label for="f-ruolo">Ruolo *</label><input id="f-ruolo" required></div>
+      </div>
+      <div class="row2">
+        <div><label for="f-stato">Stato</label><select id="f-stato"></select></div>
+        <div><label for="f-data">Data candidatura</label><input id="f-data" type="date"></div>
+      </div>
+      <div class="row2">
+        <div><label for="f-fonte">Fonte (LinkedIn, sito…)</label><input id="f-fonte"></div>
+        <div><label for="f-sede">Sede</label><input id="f-sede"></div>
+      </div>
+      <label for="f-link">Link annuncio</label>
+      <input id="f-link" type="url" placeholder="https://…">
+      <label for="f-contatto">Contatto (recruiter)</label>
+      <input id="f-contatto">
+      <label for="f-note">Note</label>
+      <textarea id="f-note" rows="3"></textarea>
+
+      <p class="error" id="form-error" role="alert"></p>
+      <div class="actions">
+        <button type="button" class="ghost" id="btn-cancel">Annulla</button>
+        <button type="submit" id="btn-save">Salva</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="js/auth.js"></script>
+  <script src="js/candidature.js"></script>
+</body>
+</html>

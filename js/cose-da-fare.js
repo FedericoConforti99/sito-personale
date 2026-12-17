@@ -92,12 +92,10 @@ $("pulisci").addEventListener("click", async () => {
 // Ricarica quando torni sulla pagina (es. modifiche fatte dall'altro dispositivo)
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") carica(); });
 
-$("logout").addEventListener("click", logout);
 
 (async () => {
   const session = await requireSession();
   if (!session) return;
-  $("user-email").textContent = session.user.email;
   document.body.style.visibility = "visible";
   carica();
 })();

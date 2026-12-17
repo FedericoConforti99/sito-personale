@@ -170,8 +170,6 @@ document.addEventListener("change", (e) => {
 (async () => {
   const session = await requireSession();
   if (!session) return;
-  $("user-email").textContent = session.user.email;
-  $("logout").addEventListener("click", logout);
   document.body.style.visibility = "visible";
   renderFilters();
   await carica();

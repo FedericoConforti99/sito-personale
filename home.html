@@ -4,17 +4,13 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Home</title>
-  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/style.css?v=2">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="js/config.js"></script>
 </head>
 <body style="visibility:hidden">
   <header class="top">
-    <strong>Il mio sito</strong>
-    <div class="right">
-      <span id="user-email"></span>
-      <button id="logout">Esci</button>
-    </div>
+    <a class="avatar" href="profilo.html" aria-label="Il mio profilo">F</a>
   </header>
 
   <main>
@@ -33,11 +29,9 @@
     (async () => {
       const session = await requireSession();
       if (!session) return;
-      document.getElementById("user-email").textContent = session.user.email;
       document.body.style.visibility = "visible";
     })();
 
-    document.getElementById("logout").addEventListener("click", logout);
   </script>
 </body>
 </html>

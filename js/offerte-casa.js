@@ -58,7 +58,6 @@ function render() {
 (async () => {
   const session = await requireSession();
   if (!session) return;
-  $("user-email").textContent = session.user.email;
   document.body.style.visibility = "visible";
 
   const { data, error } = await db.from("offerte_casa")
@@ -81,4 +80,3 @@ $("filtro").addEventListener("click", (e) => {
   history.replaceState(null, "", "#" + filtro);
   render();
 });
-$("logout").addEventListener("click", logout);

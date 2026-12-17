@@ -39,7 +39,6 @@ function render() {
 (async () => {
   const session = await requireSession();
   if (!session) return;
-  $("user-email").textContent = session.user.email;
   $("sottotitolo").textContent = `Sughi e secondi con le verdure di ${MESI[meseOra - 1]}. Tocca una ricetta per ingredienti e procedimento.`;
   renderChips();
   document.body.style.visibility = "visible";
@@ -62,4 +61,3 @@ $("filtro").addEventListener("click", (e) => {
   history.replaceState(null, "", "#" + filtro);
   render();
 });
-$("logout").addEventListener("click", logout);

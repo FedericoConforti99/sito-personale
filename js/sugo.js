@@ -39,7 +39,6 @@ function render(s) {
 (async () => {
   const session = await requireSession();
   if (!session) return;
-  $("user-email").textContent = session.user.email;
   document.body.style.visibility = "visible";
 
   const id = new URLSearchParams(location.search).get("id");
@@ -54,4 +53,3 @@ function render(s) {
   render(data);
 })();
 
-$("logout").addEventListener("click", logout);

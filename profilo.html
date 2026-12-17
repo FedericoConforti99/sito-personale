@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Profilo</title>
+  <link rel="stylesheet" href="css/style.css?v=2">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/config.js"></script>
+</head>
+<body style="visibility:hidden">
+  <header class="top">
+    <a class="back" href="home.html">← Home</a>
+  </header>
+
+  <main>
+    <section class="card profilo">
+      <div class="avatar grande" aria-hidden="true">F</div>
+      <h2>Il mio profilo</h2>
+      <div class="campo">
+        <span>Email</span>
+        <strong id="user-email"></strong>
+      </div>
+      <button id="logout" type="button">Esci</button>
+    </section>
+  </main>
+
+  <script src="js/auth.js"></script>
+  <script>
+    (async () => {
+      const session = await requireSession();
+      if (!session) return;
+      document.getElementById("user-email").textContent = session.user.email;
+      document.body.style.visibility = "visible";
+    })();
+
+    document.getElementById("logout").addEventListener("click", logout);
+  </script>
+</body>
+</html>

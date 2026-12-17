@@ -73,7 +73,7 @@ function scheda(a) {
       <p class="muted ag-meta">${meta.join(" · ")}</p>
       ${a.descrizione ? `<p>${esc(a.descrizione)}</p>` : ""}
       <div class="ag-totale">
-        <div><strong>${num(tot)} ${u}</strong>${a.obiettivo ? ` <span class="muted">su ${num(a.obiettivo)} ${u}</span>` : ""}
+        <div><strong>${num(tot)} ${u}</strong>${a.obiettivo ? ` <span class="muted">su ${num(a.obiettivo)} ${u} minimi per l'ingrosso</span>` : ""}
           ${a.prezzo != null ? `<span class="muted"> · circa ${euro(a.prezzo)}/${u}</span>` : ""}</div>
         ${pct != null ? `<div class="ag-barra" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><span style="width:${pct}%"></span></div>` : ""}
       </div>
@@ -133,6 +133,17 @@ $("filtri").addEventListener("click", (e) => {
 });
 
 // ---- Nuova proposta / modifica ----
+// Le etichette riprendono l'unità scelta (kg, pezzi, …)
+const NOMI_UNITA = { kg: "kg", pz: "pezzi", conf: "confezioni", l: "litri" };
+const NOMI_UNITA_PREZZO = { kg: "kg", pz: "pezzo", conf: "confezione", l: "litro" };
+function aggiornaEtichetteUnita() {
+  const u = $("a-unita").value;
+  const [qta, prezzo] = document.querySelectorAll("#form-acquisto .u-sel");
+  qta.textContent = NOMI_UNITA[u];
+  prezzo.textContent = NOMI_UNITA_PREZZO[u];
+}
+$("a-unita").addEventListener("change", aggiornaEtichetteUnita);
+
 const campi = ["prodotto", "descrizione", "quantita", "unita", "obiettivo", "prezzo", "fornitore", "scadenza"];
 
 function apriDialog(a) {
@@ -141,6 +152,7 @@ function apriDialog(a) {
   $("dlg-titolo").textContent = a ? "Modifica acquisto" : "Proponi un acquisto";
   $("salva").textContent = a ? "Salva" : "Pubblica";
   campi.forEach((k) => { $("a-" + k).value = a ? (a[k] ?? "") : (k === "unita" ? "kg" : ""); });
+  aggiornaEtichetteUnita();
   $("dlg-errore").textContent = "";
   $("dlg-acquisto").showModal();
 }

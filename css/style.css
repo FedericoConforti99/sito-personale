@@ -166,3 +166,21 @@ a.tile.link:hover { transform: translateY(-2px); box-shadow: 0 6px 18px rgba(0,0
 .lista-sughi .tempo { font-size: 0.82rem; color: var(--muted); text-align: right; white-space: nowrap; }
 @media (max-width: 520px) { .lista-sughi .riga { grid-template-columns: 1fr auto; } .lista-sughi .tempo { display: none; } }
 .lista-sughi .tipo { font-size: 0.72rem; font-weight: 600; color: #8a6100; background: #fff1cc; border-radius: 999px; padding: 1px 8px; margin-left: 4px; vertical-align: 1px; }
+
+/* ---------- Offerte casa ---------- */
+.lista-offerte { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; margin-top: 16px; }
+.lista-offerte .vuoto { grid-column: 1 / -1; }
+.tile.offerta { display: flex; flex-direction: column; gap: 8px; }
+.tile.offerta h3 { margin: 0; font-size: 1.05rem; }
+.tile.offerta p { margin: 0; }
+.offerta .testa { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.offerta .negozio { font-size: 0.85rem; font-weight: 600; color: var(--muted); }
+.tipo-offerta { font-size: 0.72rem; font-weight: 600; border-radius: 999px; padding: 2px 10px; background: #e5e7eb; color: #4b5563; }
+.t-cashback { background: #d6f5dd; color: #1b6b32; }
+.t-spendi_e_riprendi { background: #dbe6ff; color: #2447c0; }
+.t-sconto, .t-buono { background: #fff1cc; color: #8a6100; }
+.offerta .vantaggio { font-weight: 600; color: var(--text) !important; font-size: 0.95rem !important; }
+.offerta .come { font-size: 0.85rem; }
+.offerta .piede { margin-top: auto; padding-top: 8px; display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 0.85rem; }
+.offerta .piede a { color: var(--accent); text-decoration: none; font-weight: 500; white-space: nowrap; }
+.offerta .urgente { color: #a32020; font-weight: 600; }

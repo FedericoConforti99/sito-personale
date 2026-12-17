@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Offerte casa</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/config.js"></script>
+</head>
+<body style="visibility:hidden">
+  <header class="top">
+    <a class="back" href="home.html">← Home</a>
+    <div class="right">
+      <span id="user-email"></span>
+      <button id="logout" type="button">Esci</button>
+    </div>
+  </header>
+
+  <main>
+    <h2>Offerte casa</h2>
+    <p class="muted">Cashback, "spendi e riprendi" e altre promozioni ancora valide. Quelle scadute spariscono da sole.</p>
+
+    <div class="filters" id="filtro" role="group" aria-label="Filtra per tipo di offerta">
+      <button type="button" class="chip active" data-f="tutte" aria-pressed="true">Tutte</button>
+      <button type="button" class="chip" data-f="cashback" aria-pressed="false">Cashback</button>
+      <button type="button" class="chip" data-f="spendi_e_riprendi" aria-pressed="false">Spendi e riprendi</button>
+      <button type="button" class="chip" data-f="altro" aria-pressed="false">Altre</button>
+    </div>
+
+    <p class="error" id="load-error" role="alert"></p>
+    <div id="lista" class="lista-offerte" aria-live="polite">
+      <p class="muted">Caricamento delle offerte…</p>
+    </div>
+  </main>
+
+  <script src="js/auth.js"></script>
+  <script src="js/offerte-casa.js"></script>
+</body>
+</html>

@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Home</title>
-  <link rel="stylesheet" href="css/style.css?v=4">
+  <link rel="stylesheet" href="css/style.css?v=5">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="js/config.js"></script>
 </head>
@@ -14,9 +14,13 @@
   </header>
 
   <main>
-    <h2 id="saluto">Ciao Federico</h2>
+    <div class="home-testa">
+      <h2 id="saluto">Ciao Federico</h2>
+      <button type="button" class="riordina" id="riordina">Riordina</button>
+    </div>
+    <p class="riordino-aiuto" id="riordino-aiuto" hidden>Trascina i riquadri nell'ordine che preferisci, poi tocca Fatto.</p>
 
-    <div class="grid">
+    <div class="grid" id="griglia">
       <a class="tile link" href="sughi.html"><h3>Casa: sughi</h3><p>Sughi e secondi di stagione</p></a>
       <a class="tile link" href="offerte-casa.html"><h3>Casa: offerte</h3><p>Cashback e spendi e riprendi ancora validi</p></a>
       <a class="tile link" href="cose-da-fare.html"><h3>Cose da fare</h3><p>La tua lista: tocca una voce per barrarla</p></a>
@@ -26,18 +30,6 @@
   </main>
 
   <script src="js/auth.js"></script>
-  <script>
-    (async () => {
-      const session = await requireSession();
-      if (!session) return;
-      const nome = session.user.user_metadata?.nome;
-      if (nome) {
-        document.getElementById("saluto").textContent = "Ciao " + nome;
-        document.getElementById("avatar").textContent = nome.trim().charAt(0).toUpperCase();
-      }
-      document.body.style.visibility = "visible";
-    })();
-
-  </script>
+  <script src="js/home.js?v=1"></script>
 </body>
 </html>

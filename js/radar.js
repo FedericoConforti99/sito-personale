@@ -5,7 +5,7 @@ const STATI = [
   ["offerta", "Offerta ricevuta"], ["scartata", "Scartata"],
 ];
 const GIORNI = 14;
-const RAL_MIN = 35000;
+let RAL_MIN = 0; // soglia RAL letta da testi_app (chiave candidature_ral_min)
 
 const aperte = new Set();
 let rows = [], filtro = "da_valutare", paese = "tutti", periodo = "14g", pending = null;
@@ -121,7 +121,7 @@ function render() {
 
   const nascoste = rows.length - idonee.length;
   $("nascoste").textContent = nascoste
-    ? `${nascoste} offerte non mostrate: RAL sotto i 35.000 €, offerte italiane senza RAL oppure annunci che non accettano più candidature.` : "";
+    ? `${nascoste} offerte non mostrate: RAL sotto i ${RAL_MIN.toLocaleString("it-IT")} €, offerte italiane senza RAL oppure annunci che non accettano più candidature.` : "";
 
   const grid = $("grid");
   const vis = idonee.filter((r) => (filtro === "tutte" || r.stato === filtro) && (paese === "tutti" || r.paese === paese) && inPeriodo(r));
@@ -170,6 +170,8 @@ document.addEventListener("change", (e) => {
 (async () => {
   const session = await requireSession();
   if (!session) return;
+  const testi = await caricaTesti();
+  RAL_MIN = Number(testi.candidature_ral_min) || 0;
   document.body.style.visibility = "visible";
   renderFilters();
   await carica();

@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lingue</title>
+  <link rel="stylesheet" href="css/style.css?v=5">
+  <link rel="stylesheet" href="css/polacco.css?v=2">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/config.js"></script>
+</head>
+<body style="visibility:hidden">
+  <header class="top">
+    <a class="back" href="home.html">← Home</a>
+    <a class="avatar" href="profilo.html" aria-label="Il mio profilo"></a>
+  </header>
+
+  <main>
+    <h2>Lingue</h2>
+    <p class="muted">Scegli la lingua da studiare.</p>
+
+    <nav class="pl-menu" aria-label="Lingue">
+      <a class="pl-voce" href="polacco.html"><span class="pl-voce-icona" aria-hidden="true">🇵🇱</span><span><strong>Polacco</strong><small>Le 100 parole più simili all'italiano: flashcard e giochi</small></span></a>
+      <a class="pl-voce" href="inglese.html"><span class="pl-voce-icona" aria-hidden="true">🇬🇧</span><span><strong>Inglese</strong><small>Quiz e regole su congiuntivi e condizionali</small></span></a>
+    </nav>
+  </main>
+
+  <script src="js/auth.js?v=2"></script>
+  <script>
+    (async () => {
+      const session = await requireSession();
+      if (session) document.body.style.visibility = "visible";
+    })();
+  </script>
+</body>
+</html>

@@ -40,22 +40,40 @@ document.addEventListener("click", (e) => {
 
 const regolaTesto = (p) => (p.regola && regole[p.regola]) ? regole[p.regola].titolo : "";
 
-// ---------- Schede ----------
-$("tabs").addEventListener("click", (e) => {
-  const b = e.target.closest("[data-tab]");
-  if (!b) return;
-  apriTab(b.dataset.tab);
+// ---------- Menu e sezioni (polacco.html#flashcard, #coppie, ...) ----------
+const SEZIONI = { flashcard: "Flashcard", coppie: "Coppie", gemelli: "Gemelli", desinenze: "Desinenze", parole: "Tutte le parole" };
+function apriSezione() {
+  const sez = location.hash.slice(1);
+  const valida = sez in SEZIONI;
+  $("menu").hidden = valida;
+  document.querySelectorAll(".pl-sez").forEach((s) => { s.hidden = s.id !== "sez-" + sez; });
+  $("titolo").textContent = valida ? SEZIONI[sez] : "Polacco";
+  $("sottotitolo").hidden = valida;
+  $("indietro").textContent = valida ? "← Polacco" : "← Lingue";
+  $("indietro").href = valida ? "polacco.html" : "lingue.html";
+  document.title = valida ? SEZIONI[sez] + " · Polacco" : "Polacco";
+  if (sez === "parole") renderElenco();
+  if (sez === "flashcard") renderFlash();
+  if (!valida) renderBadge();
+  window.scrollTo(0, 0);
+}
+let dalMenu = false;   // true se la sezione è stata aperta dal menu di questa pagina
+window.addEventListener("hashchange", (e) => {
+  dalMenu = !new URL(e.oldURL).hash;
+  apriSezione();
 });
-function apriTab(tab) {
-  document.querySelectorAll("#tabs .chip").forEach((c) => {
-    const on = c.dataset.tab === tab;
-    c.classList.toggle("active", on);
-    c.setAttribute("aria-selected", on);
-  });
-  document.querySelectorAll(".pl-sez").forEach((s) => { s.hidden = s.id !== "sez-" + tab; });
-  sessionStorage.setItem("polacco_tab", tab);
-  if (tab === "parole") renderElenco();
-  if (tab === "ripasso") renderStats();
+// "← Polacco" torna al menu: con history.back() se ci si arriva dal menu, così il tasto indietro resta coerente
+$("indietro").addEventListener("click", (e) => {
+  if (!location.hash) return;
+  e.preventDefault();
+  if (dalMenu) history.back();
+  else { history.replaceState(null, "", location.pathname); apriSezione(); }
+});
+function renderBadge() {
+  if (!parole.length) return;
+  const n = mazzo.length;
+  $("menu-badge").textContent = n ? n : "✓";
+  $("menu-badge").title = n ? `${n} carte da studiare oggi` : "Ripasso di oggi fatto";
 }
 
 // =====================================================================
@@ -360,5 +378,5 @@ async function carica() {
   if (!session) return;
   document.body.style.visibility = "visible";
   await carica();
-  apriTab(sessionStorage.getItem("polacco_tab") || "ripasso");
+  apriSezione();
 })();

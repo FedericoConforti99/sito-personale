@@ -5,32 +5,32 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Polacco</title>
   <link rel="stylesheet" href="css/style.css?v=5">
-  <link rel="stylesheet" href="css/polacco.css?v=1">
+  <link rel="stylesheet" href="css/polacco.css?v=2">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="js/config.js"></script>
 </head>
 <body style="visibility:hidden">
   <header class="top">
-    <a class="back" href="home.html">← Home</a>
+    <a class="back" id="indietro" href="lingue.html">← Lingue</a>
     <a class="avatar" href="profilo.html" aria-label="Il mio profilo"></a>
   </header>
 
   <main>
-    <h2>Polacco</h2>
-    <p class="muted">Le 100 parole polacche più simili all'italiano.</p>
+    <h2 id="titolo">Polacco</h2>
+    <p class="muted" id="sottotitolo">Le 100 parole polacche più simili all'italiano. Scegli come studiare.</p>
 
-    <div class="filters pl-tabs" id="tabs" role="tablist" aria-label="Sezioni">
-      <button type="button" class="chip active" data-tab="ripasso" role="tab" aria-selected="true">Flashcard</button>
-      <button type="button" class="chip" data-tab="coppie" role="tab" aria-selected="false">Coppie</button>
-      <button type="button" class="chip" data-tab="gemelli" role="tab" aria-selected="false">Gemelli</button>
-      <button type="button" class="chip" data-tab="desinenze" role="tab" aria-selected="false">Desinenze</button>
-      <button type="button" class="chip" data-tab="parole" role="tab" aria-selected="false">Tutte le parole</button>
-    </div>
+    <nav class="pl-menu" id="menu" aria-label="Scegli come studiare" hidden>
+      <a class="pl-voce" href="#flashcard"><span class="pl-voce-icona" aria-hidden="true">🃏</span><span><strong>Flashcard</strong><small>Ripasso del giorno con ripetizione dilazionata</small></span><em id="menu-badge"></em></a>
+      <a class="pl-voce" href="#coppie"><span class="pl-voce-icona" aria-hidden="true">🧩</span><span><strong>Coppie</strong><small>Abbina il polacco all'italiano</small></span></a>
+      <a class="pl-voce" href="#gemelli"><span class="pl-voce-icona" aria-hidden="true">👯</span><span><strong>Gemelli</strong><small>Trova la parola gemella nell'altra lingua</small></span></a>
+      <a class="pl-voce" href="#desinenze"><span class="pl-voce-icona" aria-hidden="true">🔤</span><span><strong>Desinenze</strong><small>Completa la parola con le regole dei suoni</small></span></a>
+      <a class="pl-voce" href="#parole"><span class="pl-voce-icona" aria-hidden="true">📖</span><span><strong>Tutte le parole</strong><small>Le 100 parole divise per regola, con i tuoi progressi</small></span></a>
+    </nav>
 
     <p class="error" id="load-error" role="alert"></p>
 
     <!-- 1. Flashcard con ripetizione dilazionata -->
-    <section class="pl-sez" id="sez-ripasso">
+    <section class="pl-sez" id="sez-flashcard" hidden>
       <p class="pl-stats" id="stats"></p>
       <div id="flash" class="tile pl-flash" aria-live="polite"><p class="muted">Caricamento…</p></div>
       <details class="pl-aiuto">
@@ -71,6 +71,6 @@
   </main>
 
   <script src="js/auth.js?v=2"></script>
-  <script src="js/polacco.js?v=1"></script>
+  <script src="js/polacco.js?v=2"></script>
 </body>
 </html>

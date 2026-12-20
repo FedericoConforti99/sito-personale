@@ -1,0 +1,58 @@
+/* ---------- Inglese ---------- */
+.en-gruppo { margin: 22px 0 8px; font-size: 1.2rem; }
+.en-menu { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; box-shadow: 0 2px 10px rgba(80,60,30,.05); }
+.en-voce { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 13px 18px; border-bottom: 1px solid var(--line); color: inherit; text-decoration: none; }
+.en-voce:last-child { border-bottom: 0; }
+.en-voce:hover { background: #faf5ee; }
+.en-voce strong { display: block; font-family: var(--serif); font-weight: 600; font-size: 1.2rem; }
+.en-voce small { display: block; color: var(--muted); font-size: 0.85rem; margin-top: 1px; }
+.en-freccia { color: var(--accent); font-size: 1.5rem; line-height: 1; }
+.en-conta { font-size: 0.75rem; font-weight: 600; color: var(--error); background: #f5e0da; border-radius: 999px; padding: 2px 9px; margin-left: 6px; vertical-align: 2px; font-family: Inter, system-ui, sans-serif; }
+
+.en-quiz { padding: 22px 20px 24px; min-height: 280px; display: flex; flex-direction: column; gap: 6px; }
+.en-testa { display: flex; justify-content: space-between; font-size: 0.85rem; margin-bottom: 8px; }
+main .en-frase { color: var(--text); font-family: var(--serif); font-weight: 600; font-size: 1.7rem; line-height: 1.3; margin: 10px 0 4px; text-align: center; }
+.en-buco { display: inline-block; min-width: 2.2em; border-bottom: 3px solid var(--accent); color: var(--accent); margin: 0 3px; }
+.en-buco.ok { color: #4f6b3a; border-color: #4f6b3a; }
+main .en-trad { text-align: center; font-size: 0.9rem; margin: 0 0 6px; }
+.en-opzioni { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+.en-opzione { background: var(--soft); color: var(--text); font-weight: 500; padding: 14px 8px; overflow-wrap: anywhere; }
+.en-opzione:hover { background: var(--soft-hover); }
+.en-opzione:disabled { opacity: 1; cursor: default; }
+.en-opzione.ok { background: #e3eadb; color: #4f6b3a; }
+.en-opzione.no { background: #f5e0da; color: var(--error); }
+
+.en-esito { margin-top: 14px; border-radius: 12px; padding: 14px 16px; line-height: 1.5; }
+.en-esito.giusto { background: #eef2e8; }
+.en-esito.sbagliato { background: #faece7; border-left: 4px solid var(--error); }
+main .en-esito p { margin: 0 0 8px; color: var(--text); font-size: 0.95rem; }
+.en-esito .titolo-esito { font-weight: 700; }
+.en-esito.sbagliato .titolo-esito { color: var(--error); }
+.en-esito.giusto .titolo-esito { color: #4f6b3a; }
+.en-regola-box { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; margin-top: 10px; }
+.en-regola-box h4 { font-family: var(--serif); font-size: 1.2rem; margin: 0 0 6px; }
+main .en-regola-box p { font-size: 0.88rem; margin: 0 0 6px; }
+.en-avanti { display: block; width: auto; margin: 16px auto 0; padding: 12px 26px; }
+.en-fine { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; text-align: center; flex: 1; }
+main .en-fine p { margin: 4px 0; }
+main .en-grande { font-family: var(--serif); font-size: 2.4rem; font-weight: 600; }
+.en-fine-bottoni { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-top: 12px; }
+.en-fine-bottoni a { padding: 10px 16px; color: var(--accent); text-decoration: none; font-weight: 500; }
+
+/* Regole */
+.en-sez-regole { margin: 26px 0 10px; font-size: 1.3rem; }
+.en-sez-regole:first-child { margin-top: 4px; }
+.en-regole { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; }
+.en-regola { padding: 16px 18px; scroll-margin-top: 16px; }
+.en-regola h4 { font-family: var(--serif); font-size: 1.3rem; margin: 0 0 6px; }
+main .en-regola p { margin: 0 0 8px; font-size: 0.9rem; line-height: 1.45; color: var(--text); }
+.en-regola .etichetta { display: block; font-size: 0.7rem; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); margin-bottom: 1px; }
+.en-regola .struttura { background: var(--soft); border-radius: 8px; padding: 6px 10px; font-weight: 500; }
+.en-regola .attenzione { color: var(--error); }
+.en-regola:target { outline: 2px solid var(--accent); }
+.vai-quiz { font-size: 0.85rem; color: var(--accent); text-decoration: none; font-weight: 500; }
+
+@media (max-width: 520px) {
+  main .en-frase { font-size: 1.45rem; }
+  .en-voce { padding: 12px 14px; }
+}

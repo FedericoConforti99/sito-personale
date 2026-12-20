@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Inglese</title>
+  <link rel="stylesheet" href="css/style.css?v=5">
+  <link rel="stylesheet" href="css/inglese.css?v=1">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/config.js"></script>
+</head>
+<body style="visibility:hidden">
+  <header class="top">
+    <a class="back" id="indietro" href="lingue.html">← Lingue</a>
+    <a class="avatar" href="profilo.html" aria-label="Il mio profilo"></a>
+  </header>
+
+  <main>
+    <h2 id="titolo">Inglese</h2>
+    <p class="muted" id="sottotitolo">Congiuntivo e periodi ipotetici: scegli cosa ripassare.</p>
+    <p class="error" id="load-error" role="alert"></p>
+
+    <!-- Menu -->
+    <section class="en-vista" id="vista-menu">
+      <h3 class="en-gruppo">Quiz</h3>
+      <nav class="en-menu" id="menu-quiz"></nav>
+      <h3 class="en-gruppo">Studio</h3>
+      <nav class="en-menu">
+        <a class="en-voce" href="#regole"><span><strong>Le regole</strong><small>Tutte le regole con struttura, esempi ed errori tipici</small></span><span class="en-freccia">›</span></a>
+      </nav>
+    </section>
+
+    <!-- Quiz -->
+    <section class="en-vista" id="vista-quiz" hidden>
+      <div class="tile en-quiz" id="quiz" aria-live="polite"></div>
+    </section>
+
+    <!-- Regole -->
+    <section class="en-vista" id="vista-regole" hidden>
+      <div id="lista-regole"></div>
+    </section>
+  </main>
+
+  <script src="js/auth.js?v=2"></script>
+  <script src="js/inglese.js?v=1"></script>
+</body>
+</html>

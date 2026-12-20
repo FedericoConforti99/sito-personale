@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Polacco</title>
+  <link rel="stylesheet" href="css/style.css?v=5">
+  <link rel="stylesheet" href="css/polacco.css?v=1">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/config.js"></script>
+</head>
+<body style="visibility:hidden">
+  <header class="top">
+    <a class="back" href="home.html">← Home</a>
+    <a class="avatar" href="profilo.html" aria-label="Il mio profilo"></a>
+  </header>
+
+  <main>
+    <h2>Polacco</h2>
+    <p class="muted">Le 100 parole polacche più simili all'italiano.</p>
+
+    <div class="filters pl-tabs" id="tabs" role="tablist" aria-label="Sezioni">
+      <button type="button" class="chip active" data-tab="ripasso" role="tab" aria-selected="true">Flashcard</button>
+      <button type="button" class="chip" data-tab="coppie" role="tab" aria-selected="false">Coppie</button>
+      <button type="button" class="chip" data-tab="gemelli" role="tab" aria-selected="false">Gemelli</button>
+      <button type="button" class="chip" data-tab="desinenze" role="tab" aria-selected="false">Desinenze</button>
+      <button type="button" class="chip" data-tab="parole" role="tab" aria-selected="false">Tutte le parole</button>
+    </div>
+
+    <p class="error" id="load-error" role="alert"></p>
+
+    <!-- 1. Flashcard con ripetizione dilazionata -->
+    <section class="pl-sez" id="sez-ripasso">
+      <p class="pl-stats" id="stats"></p>
+      <div id="flash" class="tile pl-flash" aria-live="polite"><p class="muted">Caricamento…</p></div>
+      <details class="pl-aiuto">
+        <summary>Come funziona</summary>
+        <p>Ogni giorno ripassi le parole in scadenza più fino a 10 parole nuove. Se la sai, la rivedrai tra 1, 3, 7, 14 e poi 30 giorni. Se non la sai, torna in fondo al mazzo e la rivedi subito.</p>
+      </details>
+    </section>
+
+    <!-- 2. Gioco Coppie (memoria) -->
+    <section class="pl-sez" id="sez-coppie" hidden>
+      <p class="muted">Abbina ogni parola polacca alla sua gemella italiana. Tocca una parola a sinistra e poi quella giusta a destra.</p>
+      <div class="tile">
+        <div class="pl-coppie" id="coppie"></div>
+        <p class="pl-esito" id="coppie-esito" aria-live="polite"></p>
+        <button type="button" class="primary-sm" id="coppie-nuova">Nuove coppie</button>
+      </div>
+    </section>
+
+    <!-- 3. Gioco Gemelli (associazione con l'italiano) -->
+    <section class="pl-sez" id="sez-gemelli" hidden>
+      <p class="muted">10 domande: trova la parola gemella nell'altra lingua.</p>
+      <div class="tile pl-quiz" id="gemelli" aria-live="polite"></div>
+    </section>
+
+    <!-- 4. Gioco Desinenze (regole dei suoni) -->
+    <section class="pl-sez" id="sez-desinenze" hidden>
+      <p class="muted">10 domande: completa la parola polacca con il pezzo giusto, usando le regole.</p>
+      <div class="tile pl-quiz" id="desinenze" aria-live="polite"></div>
+      <h3 class="pl-titolo-regole">Le regole</h3>
+      <div id="regole" class="pl-regole"></div>
+    </section>
+
+    <!-- Elenco -->
+    <section class="pl-sez" id="sez-parole" hidden>
+      <p class="muted">I pallini indicano quanto conosci la parola: da 3 in su la conti come imparata.</p>
+      <div id="elenco"></div>
+    </section>
+  </main>
+
+  <script src="js/auth.js?v=2"></script>
+  <script src="js/polacco.js?v=1"></script>
+</body>
+</html>

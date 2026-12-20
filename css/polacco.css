@@ -1,0 +1,76 @@
+/* ---------- Polacco ---------- */
+.pl-tabs { margin: 18px 0 14px; }
+.pl-sez > .muted:first-child { margin-top: 0; }
+.pl-stats { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 0.9rem; color: var(--muted); margin: 0 0 12px; }
+.pl-stats strong { color: var(--text); font-weight: 600; }
+
+.pl-flash, .pl-quiz { text-align: center; padding: 22px 20px 24px; min-height: 280px; display: flex; flex-direction: column; justify-content: center; gap: 6px; }
+.pl-card-testa { display: flex; justify-content: space-between; align-items: center; font-size: 0.85rem; margin-bottom: 8px; }
+.pl-badge { font-size: 0.72rem; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; color: #6e5333; background: var(--soft); border-radius: 999px; padding: 3px 10px; }
+main .pl-parola { color: var(--text); font-family: var(--serif); font-weight: 600; font-size: 2.6rem; line-height: 1.15; margin: 10px 0 6px; overflow-wrap: anywhere; }
+main .pl-traduzione { color: var(--accent-dark) !important; font-size: 1.35rem; font-weight: 600; color: var(--accent-dark); margin: 4px 0; }
+main .pl-regola-tag { display: inline-block; align-self: center; font-size: 0.8rem; font-weight: 600; color: #4f6b3a; background: #e3eadb; border-radius: 999px; padding: 3px 12px; margin: 6px 0; }
+main .pl-nota { font-size: 0.9rem; margin: 4px 0; }
+.pl-flash > button, .pl-fine button { width: auto; align-self: center; padding: 12px 26px; margin-top: 14px; }
+.pl-risposte { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 16px; }
+.pl-risposte button { width: 100%; padding: 14px 10px; }
+.pl-risposte button.ghost { color: var(--error); border-color: #e8c9bf; }
+.pl-fine { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+main .pl-fine p { margin: 4px 0; }
+main .pl-grande { font-family: var(--serif); font-size: 2.2rem; font-weight: 600; }
+
+.pl-ascolta { width: auto; display: inline-grid; place-items: center; background: var(--soft); color: var(--text); border-radius: 999px; padding: 4px 9px; font-size: 1rem; vertical-align: middle; margin-left: 4px; line-height: 1; }
+.pl-ascolta:hover { background: var(--soft-hover); }
+main .pl-parola .pl-ascolta { font-size: 1.1rem; padding: 6px 10px; }
+
+.pl-aiuto { margin-top: 14px; font-size: 0.9rem; color: var(--muted); }
+.pl-aiuto summary { cursor: pointer; color: var(--accent); font-weight: 500; }
+
+/* Coppie */
+.pl-coppie { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.pl-col { display: flex; flex-direction: column; gap: 8px; }
+.pl-tessera { background: var(--soft); color: var(--text); font-weight: 500; padding: 13px 8px; min-height: 50px; overflow-wrap: anywhere; transition: background .15s, transform .1s; }
+.pl-tessera:hover { background: var(--soft-hover); }
+.pl-tessera.sel { background: var(--accent); color: #fff; }
+.pl-tessera.ok, .pl-tessera.ok:disabled { background: #e3eadb; color: #4f6b3a; opacity: 1; cursor: default; }
+.pl-tessera.no { background: #f5e0da; color: var(--error); animation: pl-scuoti .35s; }
+@keyframes pl-scuoti { 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
+main .pl-esito { min-height: 1.3em; margin: 14px 0 10px; font-weight: 500; text-align: center; }
+#coppie-nuova { display: block; margin: 0 auto; }
+
+/* Quiz */
+main .pl-consegna { margin: 0; }
+.pl-opzioni { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+.pl-opzione { background: var(--soft); color: var(--text); font-weight: 500; padding: 14px 8px; overflow-wrap: anywhere; }
+.pl-opzione:hover { background: var(--soft-hover); }
+.pl-opzione:disabled { opacity: 1; cursor: default; }
+.pl-opzione.ok { background: #e3eadb; color: #4f6b3a; }
+.pl-opzione.no { background: #f5e0da; color: var(--error); }
+.pl-spiega { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); }
+main .pl-spiega p { margin: 0 0 12px; line-height: 1.5; }
+.pl-buco { display: inline-block; min-width: 1.6em; border-bottom: 3px solid var(--accent); color: var(--accent); margin: 0 2px; }
+
+/* Regole */
+.pl-titolo-regole { margin: 28px 0 10px; }
+.pl-regole { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+.pl-regola { padding: 14px 16px; }
+.pl-regola h4 { font-family: var(--serif); font-size: 1.25rem; margin: 0 0 4px; }
+main .pl-regola p { margin: 0 0 6px; font-size: 0.88rem; line-height: 1.45; }
+main .pl-esempi { color: var(--text) !important; font-size: 0.85rem; }
+
+/* Elenco */
+.pl-gruppo { margin: 22px 0 8px; font-size: 1.2rem; }
+.pl-lista { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+.pl-riga { display: grid; grid-template-columns: 1fr 1fr auto; gap: 10px; align-items: center; padding: 8px 16px; border-bottom: 1px solid var(--line); }
+.pl-riga:last-child { border-bottom: 0; }
+.pl-r-pl { white-space: nowrap; font-family: var(--serif); font-weight: 600; font-size: 1.15rem; }
+.pl-r-it { color: var(--muted); }
+.pl-livello { display: flex; gap: 3px; }
+.pl-livello i { width: 8px; height: 8px; border-radius: 50%; background: var(--line); }
+.pl-livello i.on { background: var(--accent); }
+
+@media (max-width: 520px) {
+  main .pl-parola { font-size: 2.1rem; }
+  .pl-riga { padding: 8px 12px; }
+}
+.pl-riga .pl-ascolta { font-size: 0.8rem; padding: 3px 7px; }

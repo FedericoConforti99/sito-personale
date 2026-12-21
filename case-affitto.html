@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Affitto convenzionato</title>
+  <link rel="stylesheet" href="css/style.css?v=6">
+  <link rel="stylesheet" href="css/case-vendita.css?v=4">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/config.js"></script>
+</head>
+<body style="visibility:hidden">
+  <header class="top">
+    <a class="back" href="case-vendita.html">← Case in vendita</a>
+    <a class="avatar" href="profilo.html" aria-label="Il mio profilo"></a>
+  </header>
+
+  <main>
+    <h2>Affitto convenzionato</h2>
+    <p class="muted">Case in affitto a Milano a canone convenzionato, concordato o calmierato.</p>
+    <p class="cv-mutuo"><a href="https://www.milanoabitare.org/it/servizi/cerco-casa" target="_blank" rel="noopener noreferrer">Milano Abitare, il servizio del Comune per cercare casa →</a></p>
+
+    <div class="cv-filtri">
+      <div><label for="f-tipo">Tipo di canone</label>
+        <select id="f-tipo"><option value="">Tutti</option><option value="convenzionato">Convenzionato</option><option value="concordato">Concordato</option><option value="calmierato">Calmierato</option></select></div>
+      <div><label for="f-canone">Canone massimo</label>
+        <select id="f-canone"><option value="">Qualsiasi</option><option value="500">500 € al mese</option><option value="700">700 € al mese</option><option value="900">900 € al mese</option><option value="1100">1.100 € al mese</option></select></div>
+      <div><label for="f-locali">Locali</label>
+        <select id="f-locali"><option value="">Qualsiasi</option><option value="1">1 locale</option><option value="2">2 locali</option><option value="3">3 locali</option><option value="4">4 locali</option></select></div>
+      <div><label for="f-ordine">Ordina per</label>
+        <select id="f-ordine"><option value="scadenza">Scadenza</option><option value="canone">Canone</option><option value="mq">Superficie</option></select></div>
+    </div>
+
+    <label class="cv-nascoste"><input type="checkbox" id="f-nascoste"> Mostra anche scadute e non più disponibili</label>
+
+    <p class="muted" id="conteggio" aria-live="polite"></p>
+    <p class="error" id="load-error" role="alert"></p>
+    <div id="lista" class="lista-offerte">
+      <p class="muted">Caricamento delle case…</p>
+    </div>
+  </main>
+
+  <script src="js/auth.js?v=2"></script>
+  <script src="js/case-affitto.js?v=1"></script>
+</body>
+</html>

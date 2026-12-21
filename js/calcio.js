@@ -1,0 +1,454 @@
+// Pagina Calcio: legge la tabella public.calcio_partite (RLS: solo il tuo utente).
+// I dati arrivano dalla Edge Function "calcio-dati" (CSV pubblici di football-data.co.uk)
+// e vengono salvati nella tabella con la sessione dell'utente.
+// Il modello statistico è in js/calcio-modello.js.
+
+const M = window.CalcioModello;
+const LEGHE = [
+  { id: "I1", nome: "Serie A" },
+  { id: "E0", nome: "Premier League" },
+  { id: "SP1", nome: "LaLiga" },
+  { id: "D1", nome: "Bundesliga" },
+  { id: "F1", nome: "Ligue 1" },
+];
+const AGGIORNA_DOPO_ORE = 12;
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const pct = (p) => (p === null || p === undefined || isNaN(p) ? "–" : Math.round(p * 100) + "%");
+const dec = (x, n = 2) => (x === null || x === undefined || isNaN(x) ? "–" : Number(x).toFixed(n).replace(".", ","));
+const oggi = () => new Date().toISOString().slice(0, 10);
+
+let utente = null;
+let tutte = [];            // tutte le righe della stagione
+let lega = localStorage.getItem("calcio.lega") || "I1";
+const cacheModelli = {};   // lega -> modello stimato
+
+function stagioneCorrente(d = new Date()) {
+  const y = d.getUTCFullYear() % 100;
+  const inizio = d.getUTCMonth() >= 6 ? y : y - 1;
+  const p = (n) => String((n + 100) % 100).padStart(2, "0");
+  return p(inizio) + p(inizio + 1);
+}
+
+function dataBreve(iso) {
+  const d = new Date(iso + "T12:00:00");
+  return d.toLocaleDateString("it-IT", { weekday: "short", day: "numeric", month: "short" });
+}
+
+const partiteLega = (l = lega) => tutte.filter((p) => p.lega === l);
+function modello(l = lega) {
+  if (!cacheModelli[l]) cacheModelli[l] = M.stima(partiteLega(l), oggi());
+  return cacheModelli[l];
+}
+function nomeLega(id) { return (LEGHE.find((x) => x.id === id) || {}).nome || id; }
+
+/* ---------------- Dati ---------------- */
+
+async function leggiTabella() {
+  const righe = [];
+  for (let da = 0; ; da += 1000) {
+    const { data, error } = await db.from("calcio_partite").select("*")
+      .eq("stagione", stagioneCorrente()).order("data").range(da, da + 999);
+    if (error) throw error;
+    righe.push(...data);
+    if (data.length < 1000) break;
+  }
+  tutte = righe.map((r) => ({ ...r,
+    xg_casa: r.xg_casa === null ? null : Number(r.xg_casa), xg_ospite: r.xg_ospite === null ? null : Number(r.xg_ospite),
+    quota_1: r.quota_1 && Number(r.quota_1), quota_x: r.quota_x && Number(r.quota_x), quota_2: r.quota_2 && Number(r.quota_2),
+    quota_over25: r.quota_over25 && Number(r.quota_over25), quota_under25: r.quota_under25 && Number(r.quota_under25) }));
+  Object.keys(cacheModelli).forEach((k) => delete cacheModelli[k]);
+}
+
+function ultimoAggiornamento() {
+  let max = null;
+  tutte.forEach((p) => { if (!max || p.aggiornato_il > max) max = p.aggiornato_il; });
+  return max ? new Date(max) : null;
+}
+
+async function aggiornaDati() {
+  const bottone = $("aggiorna");
+  bottone.disabled = true;
+  $("stato").textContent = "Scarico i risultati più recenti…";
+  try {
+    const { data, error } = await db.functions.invoke("calcio-dati");
+    if (error) throw error;
+    const adesso = new Date().toISOString();
+    const visti = new Set();
+    const righe = (data.partite || []).filter((p) => {
+      const k = `${p.lega}|${p.data}|${p.casa}|${p.ospite}`;
+      if (visti.has(k)) return false;
+      visti.add(k); return true;
+    }).map((p) => ({ ...p, user_id: utente.id, aggiornato_il: adesso }));
+    for (let i = 0; i < righe.length; i += 500) {
+      const { error: e2 } = await db.from("calcio_partite")
+        .upsert(righe.slice(i, i + 500), { onConflict: "user_id,lega,data,casa,ospite" });
+      if (e2) throw e2;
+    }
+    await leggiTabella();
+    if (data.errori && data.errori.length) $("errore").textContent = "Alcuni file non sono arrivati: " + data.errori.join("; ");
+  } catch (e) {
+    $("errore").textContent = "Aggiornamento non riuscito: " + (e.message || e);
+  } finally {
+    bottone.disabled = false;
+    mostraStato();
+  }
+}
+
+function mostraStato() {
+  const u = ultimoAggiornamento();
+  const gioc = partiteLega().filter((p) => p.giocata);
+  const ultima = gioc.length ? gioc[gioc.length - 1].data : null;
+  $("stato").textContent = u
+    ? `Partite fino al ${ultima ? dataBreve(ultima) : "–"} · dati controllati ${u.toLocaleString("it-IT", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}`
+    : "Nessun dato ancora.";
+}
+
+/* ---------------- Pezzi di interfaccia ---------------- */
+
+function barra1x2(uno, x, due, casa, ospite) {
+  const seg = (cls, p, nome) => `<span class="cl-seg ${cls}" style="flex-grow:${Math.max(p, 0.001)}" title="${esc(nome)}: ${pct(p)}"></span>`;
+  return `<div class="cl-1x2">
+    <div class="cl-1x2-barra" role="img" aria-label="${esc(casa)} ${pct(uno)}, pareggio ${pct(x)}, ${esc(ospite)} ${pct(due)}">
+      ${seg("c", uno, casa)}${seg("x", x, "Pareggio")}${seg("o", due, ospite)}
+    </div>
+    <div class="cl-1x2-etichette"><span><i class="cl-pallino c"></i>1 · ${pct(uno)}</span><span><i class="cl-pallino x"></i>X · ${pct(x)}</span><span><i class="cl-pallino o"></i>2 · ${pct(due)}</span></div>
+  </div>`;
+}
+
+function forma(r, n = 5) {
+  if (!r) return "";
+  return `<span class="cl-forma">${r.forma.slice(-n).map((f) =>
+    `<b class="f-${f.esito}" title="${esc(dataBreve(f.data))}: ${f.dove === "casa" ? "in casa" : "fuori"} con ${esc(f.avv)} ${f.f}-${f.s}">${f.esito}</b>`).join("")}</span>`;
+}
+
+function tile(etichetta, valore, nota) {
+  return `<div class="cl-tile"><span>${esc(etichetta)}</span><strong>${valore}</strong>${nota ? `<small>${nota}</small>` : ""}</div>`;
+}
+
+const linkSquadra = (nome) => `<a href="#squadra/${encodeURIComponent(nome)}">${esc(nome)}</a>`;
+
+/* ---------------- Sezione Campionato ---------------- */
+
+function renderCampionato() {
+  const partite = partiteLega();
+  const s = M.statLega(partite);
+  const cl = M.classifica(partite);
+  if (!s.partite) { $("sez-campionato").innerHTML = `<p class="muted">Nessuna partita giocata per ora.</p>`; return; }
+
+  const perPartita = (r, campo, n) => (r[n] ? r[campo] / r[n] : null);
+  const top = (titolo, valore, fmt, asc) => {
+    const ord = cl.filter((r) => valore(r) !== null).sort((a, b) => (asc ? valore(a) - valore(b) : valore(b) - valore(a))).slice(0, 5);
+    return `<div class="cl-top"><h4>${esc(titolo)}</h4><ol>${ord.map((r) => `<li>${linkSquadra(r.nome)}<span>${fmt(valore(r))}</span></li>`).join("")}</ol></div>`;
+  };
+
+  const v = M.verifica(partite, 40);
+
+  $("sez-campionato").innerHTML = `
+    <div class="cl-tiles">
+      ${tile("Partite giocate", s.partite)}
+      ${tile("Gol a partita", dec(s.golPartita), s.xgPartita !== null ? `xG ${dec(s.xgPartita)}` : "")}
+      ${tile("Over 2,5", pct(s.over25), `Over 1,5 ${pct(s.over15)} · Over 3,5 ${pct(s.over35)}`)}
+      ${tile("Gol di entrambe", pct(s.gg), `0-0 nel ${pct(s.zeroZero)} delle partite`)}
+      ${tile("Corner a partita", dec(s.corner, 1))}
+      ${tile("Gialli a partita", dec(s.gialli, 1), s.rossi !== null ? `Rossi ${dec(s.rossi, 2)}` : "")}
+    </div>
+
+    <h3 class="cl-titolo">Esiti finora</h3>
+    ${barra1x2(s.uno, s.x, s.due, "Vince chi gioca in casa", "Vince chi gioca fuori")}
+    <p class="muted cl-piccolo">1 = vittoria in casa, X = pareggio, 2 = vittoria fuori. In casa si segnano in media ${dec(s.golCasa)} gol, fuori ${dec(s.golOspite)}.</p>
+
+    <h3 class="cl-titolo">Classifica</h3>
+    <div class="table-wrap"><table class="cl-tab">
+      <thead><tr><th>#</th><th>Squadra</th><th class="n">Pt</th><th class="n">G</th><th class="n">V</th><th class="n">N</th><th class="n">P</th><th class="n">Gol</th><th class="n">DR</th><th class="n" title="xG fatti meno xG subiti, per partita">xG ±</th><th>Ultime 5</th></tr></thead>
+      <tbody>${cl.map((r, i) => `<tr>
+        <td>${i + 1}</td><td class="cl-nome">${linkSquadra(r.nome)}</td><td class="n"><b>${r.pt}</b></td>
+        <td class="n">${r.g}</td><td class="n">${r.v}</td><td class="n">${r.n}</td><td class="n">${r.p}</td>
+        <td class="n">${r.gf}:${r.gs}</td><td class="n">${r.gf - r.gs > 0 ? "+" : ""}${r.gf - r.gs}</td>
+        <td class="n">${r.nxg ? ((r.xg - r.xga) / r.nxg > 0 ? "+" : "") + dec((r.xg - r.xga) / r.nxg) : "–"}</td>
+        <td>${forma(r)}</td></tr>`).join("")}</tbody>
+    </table></div>
+
+    <h3 class="cl-titolo">Tendenze delle squadre</h3>
+    <div class="cl-tops">
+      ${top("Più gol fatti a partita", (r) => r.gf / r.g, (x) => dec(x))}
+      ${top("Meno gol subiti a partita", (r) => r.gs / r.g, (x) => dec(x), true)}
+      ${top("Più xG creati a partita", (r) => perPartita(r, "xg", "nxg"), (x) => dec(x))}
+      ${top("Partite con Over 2,5", (r) => r.over25 / r.g, pct)}
+      ${top("Partite con gol di entrambe", (r) => r.gg / r.g, pct)}
+      ${top("Porta inviolata", (r) => r.cleanSheet / r.g, pct)}
+      ${top("Più corner a partita", (r) => perPartita(r, "corner", "nCorner"), (x) => dec(x, 1))}
+      ${top("Più gialli a partita", (r) => perPartita(r, "gialli", "nGialli"), (x) => dec(x, 1))}
+    </div>
+
+    <h3 class="cl-titolo">Quanto è affidabile il modello</h3>
+    ${v.n ? `<p class="cl-piccolo">Ho rifatto le previsioni delle ultime <b>${v.n}</b> partite usando, per ciascuna, solo i risultati precedenti a quel giorno.</p>
+    <div class="table-wrap"><table class="cl-tab">
+      <thead><tr><th></th><th class="n">Modello</th><th class="n">Bookmaker</th></tr></thead>
+      <tbody>
+        <tr><td>Esito 1X2 più probabile azzeccato</td><td class="n">${pct(v.esitoModello)}</td><td class="n">${pct(v.esitoBook)}</td></tr>
+        <tr><td>Over/Under 2,5 azzeccato</td><td class="n">${pct(v.ouModello)}</td><td class="n">${pct(v.ouBook)}</td></tr>
+        <tr><td title="Errore medio delle probabilità 1X2: più basso è meglio">Errore delle probabilità (Brier, più basso è meglio)</td><td class="n">${dec(v.brierModello, 3)}</td><td class="n">${dec(v.brierBook, 3)}</td></tr>
+      </tbody></table></div>
+    <p class="muted cl-piccolo">I bookmaker conoscono anche infortuni, formazioni e mercato: se il modello è vicino a loro sta lavorando bene.</p>`
+    : `<p class="muted">Servono più partite giocate per misurarlo.</p>`}
+  `;
+}
+
+/* ---------------- Sezione Prossime partite ---------------- */
+
+function prossime(l = lega) {
+  const limite = new Date(Date.now() - 4 * 86400000).toISOString().slice(0, 10);
+  return partiteLega(l).filter((p) => !p.giocata && p.data >= limite)
+    .sort((a, b) => (a.data + (a.ora || "")).localeCompare(b.data + (b.ora || "")));
+}
+
+function renderProssime() {
+  const lista = prossime();
+  const mod = modello();
+  if (!lista.length) {
+    $("sez-prossime").innerHTML = `<p class="muted">Nessuna partita in calendario nei dati per ora: il calendario arriva pochi giorni prima di ogni giornata. Intanto puoi usare il <a href="#confronto">confronto libero</a>.</p>`;
+    return;
+  }
+  let giorno = "";
+  const righe = lista.map((p) => {
+    const pr = M.prevedi(mod, p.casa, p.ospite);
+    const esiti = [["1", pr.uno], ["X", pr.x], ["2", pr.due]].sort((a, b) => b[1] - a[1]);
+    const intesta = p.data !== giorno ? `<h4 class="cl-giorno">${esc(dataBreve(p.data))}${p.data < oggi() ? ` <small>risultato in arrivo</small>` : ""}</h4>` : "";
+    giorno = p.data;
+    return `${intesta}<a class="cl-riga" href="#partita/${p.id}">
+      <span class="cl-ora">${esc(p.ora || "")}</span>
+      <span class="cl-match"><b>${esc(p.casa)}</b> – <b>${esc(p.ospite)}</b>
+        <small>Più probabile: ${esiti[0][0]} (${pct(esiti[0][1])}) · ${pr.esatti[0].casa}-${pr.esatti[0].ospite} · Over 2,5 ${pct(pr.over[2.5])} · Gol entrambe ${pct(pr.gg)}</small></span>
+      <span class="cl-mini">${barra1x2(pr.uno, pr.x, pr.due, p.casa, p.ospite)}</span>
+    </a>`;
+  }).join("");
+  $("sez-prossime").innerHTML = `<div class="cl-lista">${righe}</div>`;
+}
+
+/* ---------------- Dettaglio previsione ---------------- */
+
+function htmlPrevisione(casa, ospite, partita) {
+  const mod = modello();
+  const pr = M.prevedi(mod, casa, ospite);
+  const cl = M.classifica(partiteLega());
+  const rc = cl.find((r) => r.nome === casa), ro = cl.find((r) => r.nome === ospite);
+  const posC = cl.indexOf(rc) + 1, posO = cl.indexOf(ro) + 1;
+  const imp = partita ? M.implicite(partita.quota_1, partita.quota_x, partita.quota_2) : null;
+  const ou = partita ? M.impliciteOU(partita.quota_over25, partita.quota_under25) : null;
+
+  const conBook = !!(imp || ou);
+  const riga = (nome, p, book, colBook = conBook) => `<tr><td>${nome}</td><td class="n"><b>${pct(p)}</b></td>${colBook ? `<td class="n">${book !== undefined && book !== null ? pct(book) : "–"}</td>` : ""}<td class="n muted">${p > 0.005 ? dec(1 / p) : "–"}</td></tr>`;
+  const testa = (colBook) => `<thead><tr><th></th><th class="n">Modello</th>${colBook ? `<th class="n" title="Probabilità implicita nella quota media dei bookmaker">Book</th>` : ""}<th class="n" title="La quota che corrisponde alla probabilità del modello">Quota equa</th></tr></thead>`;
+
+  const precedenti = partiteLega().filter((p) => p.giocata && ((p.casa === casa && p.ospite === ospite) || (p.casa === ospite && p.ospite === casa)));
+
+  const confr = (nome, fC, fO) => `<tr><td class="n">${fC}</td><th>${nome}</th><td class="n">${fO}</td></tr>`;
+  const perP = (r, a, n) => (r && r[n] ? r[a] / r[n] : null);
+  const rec = (d) => (d ? `${d.v}V ${d.n}N ${d.p}P · ${d.gf}:${d.gs}` : "–");
+
+  return `
+    <div class="cl-testa">
+      <div class="cl-squadre"><span>${linkSquadra(casa)}</span><em>–</em><span>${linkSquadra(ospite)}</span></div>
+      <p class="muted">${partita ? esc(dataBreve(partita.data)) + (partita.ora ? " · " + esc(partita.ora) : "") + " · " : ""}${esc(nomeLega(lega))}${posC && posO ? ` · ${posC}ª contro ${posO}ª in classifica` : ""}</p>
+      <p class="cl-attesi">Gol attesi <b>${dec(pr.golCasa)}</b> – <b>${dec(pr.golOspite)}</b></p>
+    </div>
+    ${barra1x2(pr.uno, pr.x, pr.due, casa, ospite)}
+
+    <div class="cl-due-col">
+      <div>
+        <h3 class="cl-titolo">Esito e gol</h3>
+        <div class="table-wrap"><table class="cl-tab">${testa(conBook)}<tbody>
+          ${riga(`1 · vince ${esc(casa)}`, pr.uno, imp && imp.uno)}
+          ${riga("X · pareggio", pr.x, imp && imp.x)}
+          ${riga(`2 · vince ${esc(ospite)}`, pr.due, imp && imp.due)}
+          ${riga("1X", pr.unoX)}${riga("X2", pr.xDue)}${riga("12", pr.unoDue)}
+          ${riga("Over 1,5", pr.over[1.5])}
+          ${riga("Over 2,5", pr.over[2.5], ou && ou.over)}
+          ${riga("Under 2,5", pr.under[2.5], ou && ou.under)}
+          ${riga("Over 3,5", pr.over[3.5])}
+          ${riga("Gol di entrambe (GG)", pr.gg)}
+          ${riga("Almeno una non segna (NG)", 1 - pr.gg)}
+        </tbody></table></div>
+      </div>
+      <div>
+        <h3 class="cl-titolo">Chi segna e primo tempo</h3>
+        <div class="table-wrap"><table class="cl-tab">${testa(false)}<tbody>
+          ${riga(`Segna ${esc(casa)}`, pr.segnaCasa, null, false)}
+          ${riga(`Segna ${esc(ospite)}`, pr.segnaOspite, null, false)}
+          ${riga(`Primo gol ${esc(casa)}`, pr.primoGolCasa, null, false)}
+          ${riga(`Primo gol ${esc(ospite)}`, pr.primoGolOspite, null, false)}
+          ${riga("Nessun gol (0-0)", pr.nessunGol, null, false)}
+          ${riga("1° tempo: 1", pr.pt.uno, null, false)}
+          ${riga("1° tempo: X", pr.pt.x, null, false)}
+          ${riga("1° tempo: 2", pr.pt.due, null, false)}
+          ${riga("1° tempo: almeno un gol", pr.pt.over05, null, false)}
+        </tbody></table></div>
+      </div>
+    </div>
+
+    <h3 class="cl-titolo">Risultati esatti più probabili</h3>
+    <div class="cl-esatti">${pr.esatti.map((e) => `<span><b>${e.casa}-${e.ospite}</b>${pct(e.p)}</span>`).join("")}</div>
+
+    <h3 class="cl-titolo">Corner, cartellini e tiri</h3>
+    <div class="cl-tiles">
+      ${pr.corner ? tile("Corner attesi", dec(pr.corner.totale, 1), `${dec(pr.corner.casa, 1)} – ${dec(pr.corner.ospite, 1)} · Over 8,5 ${pct(pr.corner.over[8.5])} · Over 9,5 ${pct(pr.corner.over[9.5])} · Over 10,5 ${pct(pr.corner.over[10.5])}`) : ""}
+      ${pr.gialli ? tile("Gialli attesi", dec(pr.gialli.totale, 1), `${dec(pr.gialli.casa, 1)} – ${dec(pr.gialli.ospite, 1)} · Over 3,5 ${pct(pr.gialli.over[3.5])} · Over 4,5 ${pct(pr.gialli.over[4.5])}`) : ""}
+      ${pr.tiriPorta ? tile("Tiri in porta attesi", `${dec(pr.tiriPorta.casa, 1)} – ${dec(pr.tiriPorta.ospite, 1)}`) : ""}
+    </div>
+
+    <h3 class="cl-titolo">Le due squadre in questa stagione</h3>
+    <div class="table-wrap"><table class="cl-tab cl-confr">
+      <thead><tr><th class="n">${esc(casa)}</th><th></th><th class="n">${esc(ospite)}</th></tr></thead>
+      <tbody>
+        ${confr("Posizione · punti", rc ? `${posC}ª · ${rc.pt}` : "–", ro ? `${posO}ª · ${ro.pt}` : "–")}
+        ${confr("Ultime 5", forma(rc), forma(ro))}
+        ${confr("In casa / fuori", rec(rc && rc.casa), rec(ro && ro.trasf))}
+        ${confr("Gol fatti a partita", dec(perP(rc, "gf", "g")), dec(perP(ro, "gf", "g")))}
+        ${confr("Gol subiti a partita", dec(perP(rc, "gs", "g")), dec(perP(ro, "gs", "g")))}
+        ${confr("xG fatti a partita", dec(perP(rc, "xg", "nxg")), dec(perP(ro, "xg", "nxg")))}
+        ${confr("xG subiti a partita", dec(perP(rc, "xga", "nxg")), dec(perP(ro, "xga", "nxg")))}
+        ${confr("Over 2,5", pct(perP(rc, "over25", "g")), pct(perP(ro, "over25", "g")))}
+        ${confr("Gol di entrambe", pct(perP(rc, "gg", "g")), pct(perP(ro, "gg", "g")))}
+        ${confr("Porta inviolata", pct(perP(rc, "cleanSheet", "g")), pct(perP(ro, "cleanSheet", "g")))}
+        ${confr("Corner a partita", dec(perP(rc, "corner", "nCorner"), 1), dec(perP(ro, "corner", "nCorner"), 1))}
+        ${confr("Gialli a partita", dec(perP(rc, "gialli", "nGialli"), 1), dec(perP(ro, "gialli", "nGialli"), 1))}
+      </tbody></table></div>
+
+    ${precedenti.length ? `<h3 class="cl-titolo">Già affrontate quest'anno</h3>
+      <div class="cl-lista">${precedenti.map((p) => `<div class="cl-riga statica"><span class="cl-ora">${esc(dataBreve(p.data))}</span><span class="cl-match">${esc(p.casa)} <b>${p.gol_casa}-${p.gol_ospite}</b> ${esc(p.ospite)}${p.xg_casa !== null ? `<small>xG ${dec(p.xg_casa)} – ${dec(p.xg_ospite)}</small>` : ""}</span></div>`).join("")}</div>` : ""}
+    ${partita && partita.arbitro ? `<p class="muted cl-piccolo">Arbitro: ${esc(partita.arbitro)}</p>` : ""}
+  `;
+}
+
+function renderPartita(id) {
+  const p = tutte.find((x) => String(x.id) === String(id));
+  if (!p) { $("sez-partita").innerHTML = `<p class="muted">Partita non trovata.</p>`; return; }
+  if (p.lega !== lega) { lega = p.lega; renderLeghe(); }
+  $("sez-partita").innerHTML = `<p><a class="back" href="#prossime">← Prossime partite</a></p>` + htmlPrevisione(p.casa, p.ospite, p);
+}
+
+/* ---------------- Confronto libero ---------------- */
+
+function renderConfronto() {
+  const squadre = M.classifica(partiteLega()).map((r) => r.nome).sort((a, b) => a.localeCompare(b));
+  const selC = $("conf-casa"), selO = $("conf-ospite");
+  const prima = selC.dataset.lega === lega;
+  if (!prima) {
+    const opz = squadre.map((s) => `<option>${esc(s)}</option>`).join("");
+    selC.innerHTML = opz; selO.innerHTML = opz;
+    selC.dataset.lega = lega;
+    const salv = JSON.parse(sessionStorage.getItem("calcio.confronto." + lega) || "null");
+    selC.value = salv && squadre.includes(salv[0]) ? salv[0] : squadre[0] || "";
+    selO.value = salv && squadre.includes(salv[1]) ? salv[1] : squadre[1] || "";
+  }
+  if (!squadre.length) { $("conf-esito").innerHTML = `<p class="muted">Nessuna squadra nei dati.</p>`; return; }
+  if (selC.value === selO.value) { $("conf-esito").innerHTML = `<p class="muted">Scegli due squadre diverse.</p>`; return; }
+  sessionStorage.setItem("calcio.confronto." + lega, JSON.stringify([selC.value, selO.value]));
+  $("conf-esito").innerHTML = htmlPrevisione(selC.value, selO.value, null);
+}
+
+/* ---------------- Scheda squadra ---------------- */
+
+function renderSquadra(nome) {
+  let partite = partiteLega();
+  if (!partite.some((p) => p.casa === nome || p.ospite === nome)) {
+    const altra = tutte.find((p) => p.casa === nome || p.ospite === nome);
+    if (altra) { lega = altra.lega; renderLeghe(); partite = partiteLega(); }
+  }
+  const cl = M.classifica(partite);
+  const r = cl.find((x) => x.nome === nome);
+  if (!r) { $("sez-squadra").innerHTML = `<p class="muted">Squadra non trovata.</p>`; return; }
+  const pos = cl.indexOf(r) + 1;
+  const perP = (a, n) => (r[n] ? r[a] / r[n] : null);
+  const dir = (d) => `<td class="n">${d.g}</td><td class="n">${d.v}</td><td class="n">${d.n}</td><td class="n">${d.p}</td><td class="n">${d.gf}:${d.gs}</td><td class="n">${d.g ? dec((d.v * 3 + d.n) / d.g) : "–"}</td>`;
+  const prossimeSq = prossime().filter((p) => p.casa === nome || p.ospite === nome);
+
+  $("sez-squadra").innerHTML = `
+    <p><a class="back" href="#campionato">← Classifica</a></p>
+    <div class="cl-testa"><div class="cl-squadre"><span>${esc(nome)}</span></div>
+      <p class="muted">${esc(nomeLega(lega))} · ${pos}ª con ${r.pt} punti · ${forma(r, 10)}</p></div>
+    ${prossimeSq.length ? `<div class="cl-lista">${prossimeSq.map((p) => `<a class="cl-riga" href="#partita/${p.id}"><span class="cl-ora">${esc(dataBreve(p.data))}</span><span class="cl-match">Prossima: <b>${esc(p.casa)}</b> – <b>${esc(p.ospite)}</b><small>Apri la previsione</small></span></a>`).join("")}</div>` : ""}
+    <div class="cl-tiles">
+      ${tile("Gol fatti a partita", dec(r.gf / r.g), r.nxg ? `xG ${dec(perP("xg", "nxg"))}` : "")}
+      ${tile("Gol subiti a partita", dec(r.gs / r.g), r.nxg ? `xG subiti ${dec(perP("xga", "nxg"))}` : "")}
+      ${tile("Over 2,5", pct(r.over25 / r.g), `Gol di entrambe ${pct(r.gg / r.g)}`)}
+      ${tile("Porta inviolata", pct(r.cleanSheet / r.g), `Senza segnare ${pct(r.aSecco / r.g)}`)}
+      ${tile("Segna nel 1° tempo", pct(r.segnaPt / r.g))}
+      ${tile("Corner a partita", dec(perP("corner", "nCorner"), 1), `Concessi ${dec(perP("cornerSubiti", "nCorner"), 1)}`)}
+      ${tile("Tiri a partita", dec(perP("tiri", "nTiri"), 1), `In porta ${dec(perP("tiriPorta", "nTiri"), 1)}`)}
+      ${tile("Gialli a partita", dec(perP("gialli", "nGialli"), 1))}
+    </div>
+    <h3 class="cl-titolo">In casa e fuori</h3>
+    <div class="table-wrap"><table class="cl-tab">
+      <thead><tr><th></th><th class="n">G</th><th class="n">V</th><th class="n">N</th><th class="n">P</th><th class="n">Gol</th><th class="n">Punti a partita</th></tr></thead>
+      <tbody><tr><td>In casa</td>${dir(r.casa)}</tr><tr><td>Fuori</td>${dir(r.trasf)}</tr></tbody>
+    </table></div>
+    <h3 class="cl-titolo">Tutte le partite</h3>
+    <div class="cl-lista">${partite.filter((p) => p.giocata && (p.casa === nome || p.ospite === nome)).reverse().map((p) => {
+      const f = p.casa === nome ? p.gol_casa : p.gol_ospite, s = p.casa === nome ? p.gol_ospite : p.gol_casa;
+      const e = f > s ? "V" : f === s ? "N" : "P";
+      return `<div class="cl-riga statica"><span class="cl-ora">${esc(dataBreve(p.data))}</span>
+        <span class="cl-match">${p.casa === nome ? "In casa con" : "Fuori con"} ${linkSquadra(p.casa === nome ? p.ospite : p.casa)}
+        <small>${p.xg_casa !== null ? `xG ${dec(p.casa === nome ? p.xg_casa : p.xg_ospite)} – ${dec(p.casa === nome ? p.xg_ospite : p.xg_casa)}` : ""}${p.corner_casa !== null ? ` · corner ${p.casa === nome ? p.corner_casa : p.corner_ospite}-${p.casa === nome ? p.corner_ospite : p.corner_casa}` : ""}</small></span>
+        <span class="cl-forma"><b class="f-${e}">${f}-${s}</b></span></div>`;
+    }).join("")}</div>
+  `;
+}
+
+/* ---------------- Navigazione ---------------- */
+
+function renderLeghe() {
+  localStorage.setItem("calcio.lega", lega);
+  $("leghe").innerHTML = LEGHE.map((l) =>
+    `<button type="button" class="chip${l.id === lega ? " active" : ""}" data-l="${l.id}" aria-pressed="${l.id === lega}">${esc(l.nome)}</button>`).join("");
+}
+
+function render() {
+  const [sez, arg] = (location.hash.slice(1) || "campionato").split("/");
+  const sezione = ["campionato", "prossime", "confronto", "partita", "squadra"].includes(sez) ? sez : "campionato";
+  document.querySelectorAll(".cl-sez").forEach((s) => { s.hidden = s.id !== "sez-" + sezione; });
+  const scheda = sezione === "partita" ? "prossime" : sezione === "squadra" ? "campionato" : sezione;
+  document.querySelectorAll("#schede a").forEach((a) => a.classList.toggle("active", a.dataset.s === scheda));
+  if (sezione === "campionato") renderCampionato();
+  else if (sezione === "prossime") renderProssime();
+  else if (sezione === "confronto") renderConfronto();
+  else if (sezione === "partita") renderPartita(arg);
+  else if (sezione === "squadra") renderSquadra(decodeURIComponent(arg || ""));
+  mostraStato();
+}
+
+$("leghe").addEventListener("click", (e) => {
+  const b = e.target.closest("button[data-l]");
+  if (!b) return;
+  lega = b.dataset.l;
+  renderLeghe();
+  const sez = (location.hash.slice(1) || "campionato").split("/")[0];
+  if (sez === "partita" || sez === "squadra") location.hash = sez === "partita" ? "prossime" : "campionato";
+  else render();
+});
+$("conf-casa").addEventListener("change", renderConfronto);
+$("conf-ospite").addEventListener("change", renderConfronto);
+$("aggiorna").addEventListener("click", async () => { $("errore").textContent = ""; await aggiornaDati(); render(); });
+window.addEventListener("hashchange", () => { render(); window.scrollTo(0, 0); });
+
+(async () => {
+  const sessione = await requireSession();
+  if (!sessione) return;
+  utente = sessione.user;
+  if (!LEGHE.some((l) => l.id === lega)) lega = "I1";
+  renderLeghe();
+  document.body.style.visibility = "visible";
+  try {
+    await leggiTabella();
+  } catch (e) {
+    $("errore").textContent = "Non riesco a leggere i dati: " + (e.message || e);
+  }
+  render();
+  const u = ultimoAggiornamento();
+  if (!u || Date.now() - u.getTime() > AGGIORNA_DOPO_ORE * 3600000) {
+    await aggiornaDati();
+    render();
+  }
+})();

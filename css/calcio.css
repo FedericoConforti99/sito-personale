@@ -1,0 +1,108 @@
+/* Pagina Calcio: usa la palette di style.css */
+:root {
+  --cl-casa: #9c6a2a;     /* 1: chi gioca in casa */
+  --cl-pari: #cbbfae;     /* X: grigio neutro */
+  --cl-ospite: #2f74a8;   /* 2: chi gioca fuori */
+  --cl-v: #4d7a4e;
+}
+
+.cl-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 14px; margin: 18px 0 10px; }
+.cl-bar button.ghost { margin: 0; padding: 7px 14px; font-size: 0.88rem; font-weight: 500; }
+
+.cl-schede { display: flex; gap: 22px; border-bottom: 1px solid var(--line); margin: 6px 0 4px; overflow-x: auto; }
+.cl-schede a { padding: 10px 0; color: var(--muted); text-decoration: none; font-weight: 500; font-size: 0.95rem; border-bottom: 2px solid transparent; margin-bottom: -1px; white-space: nowrap; }
+.cl-schede a.active { color: var(--text); border-bottom-color: var(--accent); }
+.cl-stato { font-size: 0.82rem; margin: 10px 0 0; min-height: 1.2em; }
+.cl-sez { margin-top: 8px; }
+.cl-titolo { margin: 28px 0 10px; font-size: 1.45rem; }
+.cl-piccolo { font-size: 0.85rem; line-height: 1.5; margin: 10px 0 0; }
+
+/* riquadri numerici */
+.cl-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px; margin-top: 14px; }
+.cl-tile { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 14px; display: flex; flex-direction: column; gap: 2px; }
+.cl-tile span { font-size: 0.78rem; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+.cl-tile strong { font-family: var(--serif); font-size: 1.9rem; font-weight: 600; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.cl-tile small { font-size: 0.8rem; color: var(--muted); line-height: 1.4; }
+
+/* barra 1X2 */
+.cl-1x2 { margin-top: 12px; }
+.cl-1x2-barra { display: flex; gap: 2px; height: 14px; }
+.cl-seg { display: block; min-width: 2px; }
+.cl-seg:first-child { border-radius: 4px 0 0 4px; }
+.cl-seg:last-child { border-radius: 0 4px 4px 0; }
+.cl-seg.c, .cl-pallino.c { background: var(--cl-casa); }
+.cl-seg.x, .cl-pallino.x { background: var(--cl-pari); }
+.cl-seg.o, .cl-pallino.o { background: var(--cl-ospite); }
+.cl-1x2-etichette { display: flex; justify-content: space-between; gap: 8px; margin-top: 6px; font-size: 0.85rem; font-variant-numeric: tabular-nums; }
+.cl-pallino { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 5px; vertical-align: 0; }
+
+/* tabelle */
+.cl-tab td, .cl-tab th { padding: 9px 12px; }
+.cl-tab .n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.cl-tab td.cl-nome { white-space: nowrap; }
+.cl-tab td.muted { color: var(--muted); }
+.cl-confr th { text-align: center; text-transform: none; letter-spacing: 0; font-size: 0.85rem; font-weight: 500; }
+.cl-confr td.n:first-child { text-align: right; }
+.cl-confr td.n:last-child { text-align: left; }
+.cl-confr thead th { font-family: var(--serif); font-size: 1.15rem; color: var(--text); font-weight: 600; }
+
+.cl-forma { display: inline-flex; gap: 3px; vertical-align: middle; }
+.cl-forma b { display: inline-block; min-width: 20px; padding: 1px 4px; border-radius: 5px; font-size: 0.72rem; text-align: center; color: #fff; }
+.f-V { background: var(--cl-v); }
+.f-N { background: #a99e8f; }
+.f-P { background: var(--error); }
+
+/* classifiche brevi */
+.cl-tops { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
+.cl-top { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 16px; }
+.cl-top h4 { margin: 0 0 8px; font-size: 0.82rem; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; font-weight: 600; }
+.cl-top ol { margin: 0; padding-left: 1.2em; font-size: 0.92rem; line-height: 1.75; }
+.cl-top li span { float: right; font-variant-numeric: tabular-nums; color: var(--muted); }
+
+a { color: var(--accent); }
+.cl-tab a, .cl-top a, .cl-match a, .cl-squadre a { color: inherit; text-decoration: none; border-bottom: 1px dotted #c9b89f; }
+.cl-tab a:hover, .cl-top a:hover, .cl-match a:hover, .cl-squadre a:hover { color: var(--accent-dark); }
+
+/* elenco partite */
+.cl-lista { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; margin-top: 12px; }
+.cl-giorno { margin: 0; padding: 10px 18px 6px; font-size: 0.8rem; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); background: #faf5ee; border-bottom: 1px solid var(--line); }
+.cl-giorno small { text-transform: none; letter-spacing: 0; font-weight: 500; margin-left: 6px; color: #8a6420; }
+.cl-riga { display: grid; grid-template-columns: 64px 1fr 220px; gap: 12px; align-items: center; padding: 12px 18px; border-bottom: 1px solid var(--line); color: inherit; text-decoration: none; }
+.cl-riga.statica { grid-template-columns: 90px 1fr auto; }
+.cl-riga:last-child { border-bottom: 0; }
+a.cl-riga:hover { background: #faf5ee; }
+.cl-ora { font-size: 0.85rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.cl-match { font-size: 0.98rem; }
+.cl-match small { display: block; margin-top: 3px; color: var(--muted); font-size: 0.8rem; }
+.cl-mini .cl-1x2 { margin: 0; }
+.cl-mini .cl-1x2-barra { height: 10px; }
+.cl-mini .cl-1x2-etichette { font-size: 0.75rem; }
+
+/* dettaglio partita */
+.cl-testa { margin-top: 6px; }
+.cl-squadre { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; font-family: var(--serif); font-size: 2rem; font-weight: 600; line-height: 1.15; }
+.cl-squadre em { font-style: normal; color: var(--muted); }
+.cl-testa p { margin: 4px 0 0; }
+.cl-attesi { font-size: 0.95rem; }
+.cl-due-col { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 18px; }
+.cl-esatti { display: flex; flex-wrap: wrap; gap: 8px; }
+.cl-esatti span { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 8px 14px; font-size: 0.85rem; color: var(--muted); display: flex; flex-direction: column; align-items: center; min-width: 70px; }
+.cl-esatti b { font-family: var(--serif); font-size: 1.4rem; color: var(--text); }
+
+.cl-confronto { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 14px; }
+.cl-confronto select { margin: 4px 0 0; }
+
+.cl-aiuto { margin-top: 36px; font-size: 0.88rem; color: var(--muted); line-height: 1.55; }
+.cl-aiuto summary { cursor: pointer; color: var(--accent-dark); font-weight: 500; }
+
+@media (max-width: 720px) {
+  .cl-due-col { grid-template-columns: minmax(0, 1fr); }
+  .cl-riga { grid-template-columns: 48px 1fr; }
+  .cl-riga .cl-mini { grid-column: 1 / -1; }
+  .cl-riga.statica { grid-template-columns: 70px 1fr auto; }
+  .cl-squadre { font-size: 1.6rem; }
+}
+@media (max-width: 520px) {
+  .cl-tab td, .cl-tab th { padding: 8px 8px; }
+  .cl-tab th { font-size: 0.7rem; letter-spacing: .02em; }
+}

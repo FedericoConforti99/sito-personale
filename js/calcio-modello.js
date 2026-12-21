@@ -1,0 +1,285 @@
+// Modello statistico per la pagina Calcio.
+// Funzioni pure (nessun accesso al DOM né al database), usate da js/calcio.js.
+//
+// Idea: ogni squadra ha una forza in attacco e una in difesa, stimate dalle
+// partite giocate in questa stagione (gol reali mescolati con gli xG, le partite
+// recenti pesano di più). I gol attesi di una partita sono
+//   media del campionato × attacco di chi segna × difesa di chi subisce
+// e da lì una distribuzione di Poisson (con la correzione di Dixon-Coles per
+// i punteggi bassi) dà la probabilità di ogni risultato esatto.
+(function (global) {
+  "use strict";
+
+  const EMIVITA_GIORNI = 120;  // una partita di 120 giorni fa pesa la metà
+  const PRIOR_PARTITE = 4;     // "partite virtuali" nella media: frena le stime con pochi dati
+  const PESO_XG = 0.6;         // quanto contano gli xG rispetto ai gol veri
+  const RHO = -0.08;           // correzione Dixon-Coles per 0-0, 1-0, 0-1, 1-1
+  const MAX_GOL = 10;
+
+  function giorni(a, b) { return (new Date(a) - new Date(b)) / 86400000; }
+
+  function peso(dataPartita, riferimento) {
+    const d = Math.max(0, giorni(riferimento, dataPartita));
+    return Math.pow(0.5, d / EMIVITA_GIORNI);
+  }
+
+  // gol "misti": gol reali e xG, quando ci sono
+  function golMisto(gol, xg) {
+    if (xg === null || xg === undefined || isNaN(xg)) return gol;
+    return PESO_XG * Number(xg) + (1 - PESO_XG) * gol;
+  }
+
+  function media(arr) { return arr.length ? arr.reduce((s, x) => s + x, 0) / arr.length : 0; }
+
+  // Stima la forza delle squadre dalle partite giocate (prima di "riferimento")
+  function stima(partite, riferimento) {
+    const rif = riferimento || new Date().toISOString().slice(0, 10);
+    const gioc = partite.filter((p) => p.giocata && p.data < rif);
+    const squadre = new Set();
+    gioc.forEach((p) => { squadre.add(p.casa); squadre.add(p.ospite); });
+
+    const righe = gioc.map((p) => ({
+      casa: p.casa, ospite: p.ospite, w: peso(p.data, rif),
+      gc: golMisto(p.gol_casa, p.xg_casa), go: golMisto(p.gol_ospite, p.xg_ospite),
+      cc: p.corner_casa, co: p.corner_ospite,
+      yc: p.gialli_casa, yo: p.gialli_ospite,
+      tc: p.tiri_porta_casa, to: p.tiri_porta_ospite,
+    }));
+
+    function mediaPesata(campo) {
+      let s = 0, w = 0;
+      righe.forEach((r) => { if (r[campo] !== null && r[campo] !== undefined) { s += r.w * r[campo]; w += r.w; } });
+      return w ? s / w : null;
+    }
+
+    const lega = {
+      golCasa: mediaPesata("gc") || 1.45, golOspite: mediaPesata("go") || 1.15,
+      cornerCasa: mediaPesata("cc"), cornerOspite: mediaPesata("co"),
+      gialliCasa: mediaPesata("yc"), gialliOspite: mediaPesata("yo"),
+      tiriCasa: mediaPesata("tc"), tiriOspite: mediaPesata("to"),
+    };
+
+    // forza "fatto/subito" per una coppia di colonne, con aggiustamento per l'avversario
+    function forze(campoC, campoO, mediaC, mediaO, iterazioni) {
+      const att = {}, dif = {};
+      squadre.forEach((t) => { att[t] = 1; dif[t] = 1; });
+      if (mediaC === null || mediaO === null) return { att, dif };
+      const m = (mediaC + mediaO) / 2;
+      for (let it = 0; it < iterazioni; it++) {
+        const nA = {}, dA = {}, nD = {}, dD = {};
+        squadre.forEach((t) => { nA[t] = PRIOR_PARTITE * m; dA[t] = PRIOR_PARTITE * m; nD[t] = PRIOR_PARTITE * m; dD[t] = PRIOR_PARTITE * m; });
+        righe.forEach((r) => {
+          if (r[campoC] === null || r[campoC] === undefined || r[campoO] === null || r[campoO] === undefined) return;
+          // attacco di casa contro difesa ospite
+          nA[r.casa] += r.w * r[campoC]; dA[r.casa] += r.w * mediaC * dif[r.ospite];
+          nA[r.ospite] += r.w * r[campoO]; dA[r.ospite] += r.w * mediaO * dif[r.casa];
+          nD[r.ospite] += r.w * r[campoC]; dD[r.ospite] += r.w * mediaC * att[r.casa];
+          nD[r.casa] += r.w * r[campoO]; dD[r.casa] += r.w * mediaO * att[r.ospite];
+        });
+        squadre.forEach((t) => { att[t] = nA[t] / dA[t]; dif[t] = nD[t] / dD[t]; });
+      }
+      return { att, dif };
+    }
+
+    return {
+      riferimento: rif,
+      partite: gioc.length,
+      lega,
+      gol: forze("gc", "go", lega.golCasa, lega.golOspite, 4),
+      corner: forze("cc", "co", lega.cornerCasa, lega.cornerOspite, 1),
+      gialli: forze("yc", "yo", lega.gialliCasa, lega.gialliOspite, 1),
+      tiri: forze("tc", "to", lega.tiriCasa, lega.tiriOspite, 2),
+    };
+  }
+
+  function poisson(k, l) {
+    let p = Math.exp(-l);
+    for (let i = 1; i <= k; i++) p *= l / i;
+    return p;
+  }
+
+  function tau(i, j, lc, lo) {
+    if (i === 0 && j === 0) return 1 - lc * lo * RHO;
+    if (i === 0 && j === 1) return 1 + lc * RHO;
+    if (i === 1 && j === 0) return 1 + lo * RHO;
+    if (i === 1 && j === 1) return 1 - RHO;
+    return 1;
+  }
+
+  function matrice(lc, lo, dixonColes) {
+    const m = [];
+    let tot = 0;
+    for (let i = 0; i <= MAX_GOL; i++) {
+      m.push([]);
+      for (let j = 0; j <= MAX_GOL; j++) {
+        const p = poisson(i, lc) * poisson(j, lo) * (dixonColes ? tau(i, j, lc, lo) : 1);
+        m[i].push(p); tot += p;
+      }
+    }
+    for (let i = 0; i <= MAX_GOL; i++) for (let j = 0; j <= MAX_GOL; j++) m[i][j] /= tot;
+    return m;
+  }
+
+  function somma(m, cond) {
+    let s = 0;
+    for (let i = 0; i < m.length; i++) for (let j = 0; j < m.length; j++) if (cond(i, j)) s += m[i][j];
+    return s;
+  }
+
+  // P(totale > soglia) con un totale di Poisson di media l
+  function overPoisson(l, soglia) {
+    let s = 0;
+    for (let k = 0; k <= Math.floor(soglia); k++) s += poisson(k, l);
+    return 1 - s;
+  }
+
+  function prevedi(modello, casa, ospite) {
+    const L = modello.lega;
+    const g = modello.gol, c = modello.corner, y = modello.gialli, t = modello.tiri;
+    const f = (o, k, s) => (o[k] && o[k][s] !== undefined ? o[k][s] : 1);
+    const lc = L.golCasa * f(g, "att", casa) * f(g, "dif", ospite);
+    const lo = L.golOspite * f(g, "att", ospite) * f(g, "dif", casa);
+    const m = matrice(lc, lo, true);
+    const pt = matrice(lc * 0.45, lo * 0.45, false); // primo tempo: ~45% dei gol
+
+    const esatti = [];
+    for (let i = 0; i <= 6; i++) for (let j = 0; j <= 6; j++) esatti.push({ casa: i, ospite: j, p: m[i][j] });
+    esatti.sort((a, b) => b.p - a.p);
+
+    const p00 = m[0][0];
+    const out = {
+      golCasa: lc, golOspite: lo,
+      uno: somma(m, (i, j) => i > j), x: somma(m, (i, j) => i === j), due: somma(m, (i, j) => i < j),
+      over: {}, under: {},
+      gg: somma(m, (i, j) => i > 0 && j > 0),
+      portaInviolataCasa: somma(m, (i, j) => j === 0), portaInviolataOspite: somma(m, (i, j) => i === 0),
+      segnaCasa: 1 - somma(m, (i) => i === 0), segnaOspite: 1 - somma(m, (i, j) => j === 0),
+      primoGolCasa: (1 - p00) * lc / (lc + lo), primoGolOspite: (1 - p00) * lo / (lc + lo), nessunGol: p00,
+      pt: { uno: somma(pt, (i, j) => i > j), x: somma(pt, (i, j) => i === j), due: somma(pt, (i, j) => i < j), over05: 1 - pt[0][0], over15: somma(pt, (i, j) => i + j > 1) },
+      esatti: esatti.slice(0, 6),
+    };
+    out.unoX = out.uno + out.x; out.xDue = out.x + out.due; out.unoDue = out.uno + out.due;
+    [0.5, 1.5, 2.5, 3.5, 4.5].forEach((s) => { out.over[s] = somma(m, (i, j) => i + j > s); out.under[s] = 1 - out.over[s]; });
+
+    if (L.cornerCasa !== null) {
+      const cc = L.cornerCasa * f(c, "att", casa) * f(c, "dif", ospite);
+      const co = L.cornerOspite * f(c, "att", ospite) * f(c, "dif", casa);
+      out.corner = { casa: cc, ospite: co, totale: cc + co, over: {} };
+      [7.5, 8.5, 9.5, 10.5, 11.5].forEach((s) => { out.corner.over[s] = overPoisson(cc + co, s); });
+    }
+    if (L.gialliCasa !== null) {
+      const yc = L.gialliCasa * f(y, "att", casa) * f(y, "dif", ospite);
+      const yo = L.gialliOspite * f(y, "att", ospite) * f(y, "dif", casa);
+      out.gialli = { casa: yc, ospite: yo, totale: yc + yo, over: {} };
+      [2.5, 3.5, 4.5, 5.5].forEach((s) => { out.gialli.over[s] = overPoisson(yc + yo, s); });
+    }
+    if (L.tiriCasa !== null) {
+      out.tiriPorta = { casa: L.tiriCasa * f(t, "att", casa) * f(t, "dif", ospite), ospite: L.tiriOspite * f(t, "att", ospite) * f(t, "dif", casa) };
+    }
+    return out;
+  }
+
+  // Probabilità implicite delle quote (tolto il margine del bookmaker)
+  function implicite(q1, qx, q2) {
+    if (!q1 || !qx || !q2) return null;
+    const a = 1 / q1, b = 1 / qx, c = 1 / q2, s = a + b + c;
+    return { uno: a / s, x: b / s, due: c / s };
+  }
+  function impliciteOU(qo, qu) {
+    if (!qo || !qu) return null;
+    const a = 1 / qo, b = 1 / qu;
+    return { over: a / (a + b), under: b / (a + b) };
+  }
+
+  // Classifica e statistiche di squadra dalle partite giocate
+  function classifica(partite) {
+    const t = {};
+    const nuova = (nome) => ({ nome, g: 0, v: 0, n: 0, p: 0, gf: 0, gs: 0, pt: 0, xg: 0, xga: 0, nxg: 0, forma: [],
+      casa: { g: 0, v: 0, n: 0, p: 0, gf: 0, gs: 0 }, trasf: { g: 0, v: 0, n: 0, p: 0, gf: 0, gs: 0 },
+      over25: 0, gg: 0, cleanSheet: 0, aSecco: 0, segnaPt: 0, corner: 0, cornerSubiti: 0, nCorner: 0, gialli: 0, nGialli: 0,
+      tiri: 0, tiriPorta: 0, nTiri: 0 });
+    const gioc = partite.filter((p) => p.giocata).sort((a, b) => (a.data < b.data ? -1 : 1));
+    gioc.forEach((p) => {
+      [[p.casa, "casa", p.gol_casa, p.gol_ospite, p.xg_casa, p.xg_ospite, p.corner_casa, p.corner_ospite, p.gialli_casa, p.tiri_casa, p.tiri_porta_casa, p.gol_casa_pt],
+       [p.ospite, "trasf", p.gol_ospite, p.gol_casa, p.xg_ospite, p.xg_casa, p.corner_ospite, p.corner_casa, p.gialli_ospite, p.tiri_ospite, p.tiri_porta_ospite, p.gol_ospite_pt]]
+        .forEach(([nome, dove, f, s, xf, xs, cf, cs, gi, ti, tp, fpt]) => {
+          const r = t[nome] || (t[nome] = nuova(nome));
+          const esito = f > s ? "V" : f === s ? "N" : "P";
+          r.g++; r.gf += f; r.gs += s;
+          r[esito.toLowerCase()]++; r.pt += esito === "V" ? 3 : esito === "N" ? 1 : 0;
+          const d = r[dove]; d.g++; d.gf += f; d.gs += s; d[esito.toLowerCase()]++;
+          if (xf !== null && xf !== undefined) { r.xg += Number(xf); r.xga += Number(xs); r.nxg++; }
+          if (f + s > 2.5) r.over25++;
+          if (f > 0 && s > 0) r.gg++;
+          if (s === 0) r.cleanSheet++;
+          if (f === 0) r.aSecco++;
+          if (fpt > 0) r.segnaPt++;
+          if (cf !== null && cf !== undefined) { r.corner += cf; r.cornerSubiti += cs; r.nCorner++; }
+          if (gi !== null && gi !== undefined) { r.gialli += gi; r.nGialli++; }
+          if (ti !== null && ti !== undefined) { r.tiri += ti; r.tiriPorta += tp || 0; r.nTiri++; }
+          r.forma.push({ esito, data: p.data, avv: dove === "casa" ? p.ospite : p.casa, dove, f, s, id: p.id });
+        });
+    });
+    return Object.values(t).sort((a, b) =>
+      b.pt - a.pt || (b.gf - b.gs) - (a.gf - a.gs) || b.gf - a.gf || a.nome.localeCompare(b.nome));
+  }
+
+  function statLega(partite) {
+    const g = partite.filter((p) => p.giocata);
+    const n = g.length;
+    const pct = (f) => (n ? g.filter(f).length / n : 0);
+    const avg = (f) => { const v = g.map(f).filter((x) => x !== null && x !== undefined && !isNaN(x)); return v.length ? media(v) : null; };
+    return {
+      partite: n,
+      golPartita: avg((p) => p.gol_casa + p.gol_ospite),
+      golCasa: avg((p) => p.gol_casa), golOspite: avg((p) => p.gol_ospite),
+      xgPartita: avg((p) => (p.xg_casa === null ? null : Number(p.xg_casa) + Number(p.xg_ospite))),
+      uno: pct((p) => p.gol_casa > p.gol_ospite), x: pct((p) => p.gol_casa === p.gol_ospite), due: pct((p) => p.gol_casa < p.gol_ospite),
+      over15: pct((p) => p.gol_casa + p.gol_ospite > 1.5), over25: pct((p) => p.gol_casa + p.gol_ospite > 2.5), over35: pct((p) => p.gol_casa + p.gol_ospite > 3.5),
+      gg: pct((p) => p.gol_casa > 0 && p.gol_ospite > 0), zeroZero: pct((p) => p.gol_casa + p.gol_ospite === 0),
+      golPt: avg((p) => (p.gol_casa_pt === null ? null : p.gol_casa_pt + p.gol_ospite_pt)),
+      corner: avg((p) => (p.corner_casa === null ? null : p.corner_casa + p.corner_ospite)),
+      gialli: avg((p) => (p.gialli_casa === null ? null : p.gialli_casa + p.gialli_ospite)),
+      rossi: avg((p) => (p.rossi_casa === null ? null : p.rossi_casa + p.rossi_ospite)),
+      tiri: avg((p) => (p.tiri_casa === null ? null : p.tiri_casa + p.tiri_ospite)),
+    };
+  }
+
+  // Prova onesta del modello: ogni partita viene prevista usando solo le partite
+  // giocate PRIMA di quel giorno, poi si confronta con il risultato vero.
+  function verifica(partite, minimoPartite) {
+    const gioc = partite.filter((p) => p.giocata).sort((a, b) => (a.data < b.data ? -1 : 1));
+    const giorniDiversi = [...new Set(gioc.map((p) => p.data))];
+    let n = 0, okMod = 0, okBook = 0, nBook = 0, brierMod = 0, brierBook = 0, okOU = 0, okOUBook = 0, nOUBook = 0;
+    giorniDiversi.forEach((giorno) => {
+      const prima = gioc.filter((p) => p.data < giorno);
+      if (prima.length < (minimoPartite || 40)) return;
+      const mod = stima(prima, giorno);
+      gioc.filter((p) => p.data === giorno).forEach((p) => {
+        const pr = prevedi(mod, p.casa, p.ospite);
+        const vero = p.gol_casa > p.gol_ospite ? 0 : p.gol_casa === p.gol_ospite ? 1 : 2;
+        const pm = [pr.uno, pr.x, pr.due];
+        n++;
+        if (pm.indexOf(Math.max(...pm)) === vero) okMod++;
+        brierMod += pm.reduce((s, q, k) => s + Math.pow(q - (k === vero ? 1 : 0), 2), 0);
+        if ((pr.over[2.5] > 0.5) === (p.gol_casa + p.gol_ospite > 2.5)) okOU++;
+        const imp = implicite(p.quota_1, p.quota_x, p.quota_2);
+        if (imp) {
+          const pb = [imp.uno, imp.x, imp.due];
+          nBook++;
+          if (pb.indexOf(Math.max(...pb)) === vero) okBook++;
+          brierBook += pb.reduce((s, q, k) => s + Math.pow(q - (k === vero ? 1 : 0), 2), 0);
+        }
+        const ou = impliciteOU(p.quota_over25, p.quota_under25);
+        if (ou) { nOUBook++; if ((ou.over > 0.5) === (p.gol_casa + p.gol_ospite > 2.5)) okOUBook++; }
+      });
+    });
+    return {
+      n, esitoModello: n ? okMod / n : null, esitoBook: nBook ? okBook / nBook : null,
+      brierModello: n ? brierMod / n : null, brierBook: nBook ? brierBook / nBook : null,
+      ouModello: n ? okOU / n : null, ouBook: nOUBook ? okOUBook / nOUBook : null,
+    };
+  }
+
+  global.CalcioModello = { stima, prevedi, implicite, impliciteOU, classifica, statLega, verifica };
+})(typeof window !== "undefined" ? window : globalThis);

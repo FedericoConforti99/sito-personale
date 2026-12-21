@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Calcio</title>
+  <link rel="stylesheet" href="css/style.css?v=5">
+  <link rel="stylesheet" href="css/calcio.css?v=1">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/config.js"></script>
+</head>
+<body style="visibility:hidden">
+  <header class="top">
+    <a class="back" id="indietro" href="home.html">← Home</a>
+    <a class="avatar" href="profilo.html" aria-label="Il mio profilo"></a>
+  </header>
+
+  <main class="wide">
+    <h2>Calcio</h2>
+    <p class="muted">Statistiche della stagione in corso nei cinque campionati principali e probabilità delle prossime partite, calcolate solo sulle partite già giocate.</p>
+
+    <div class="cl-bar">
+      <div class="filters" id="leghe" role="group" aria-label="Campionato"></div>
+      <button type="button" class="ghost" id="aggiorna">Aggiorna dati</button>
+    </div>
+
+    <nav class="cl-schede" id="schede" aria-label="Sezioni">
+      <a href="#campionato" data-s="campionato">Campionato</a>
+      <a href="#prossime" data-s="prossime">Prossime partite</a>
+      <a href="#confronto" data-s="confronto">Confronto</a>
+    </nav>
+
+    <p class="muted cl-stato" id="stato" aria-live="polite"></p>
+    <p class="error" id="errore" role="alert"></p>
+
+    <section id="sez-campionato" class="cl-sez" hidden></section>
+    <section id="sez-prossime" class="cl-sez" hidden></section>
+    <section id="sez-confronto" class="cl-sez" hidden>
+      <div class="cl-confronto">
+        <label>In casa<select id="conf-casa"></select></label>
+        <label>Fuori casa<select id="conf-ospite"></select></label>
+      </div>
+      <div id="conf-esito"></div>
+    </section>
+    <section id="sez-partita" class="cl-sez" hidden></section>
+    <section id="sez-squadra" class="cl-sez" hidden></section>
+
+    <details class="cl-aiuto">
+      <summary>Come sono calcolate le probabilità</summary>
+      <p>Per ogni squadra si stima quanto attacca e quanto concede, partendo dai gol e dagli xG (gol attesi) delle partite di questa stagione, tenendo conto della forza degli avversari affrontati. Le partite recenti pesano di più. I gol attesi di una partita sono la media del campionato moltiplicata per l'attacco di una squadra e la difesa dell'altra; da lì si ricavano le probabilità di ogni risultato con la distribuzione di Poisson.</p>
+      <p>Le quote dei bookmaker servono solo per confronto: la colonna "Book" (bookmaker) è la probabilità implicita nella quota media, senza il margine. Sono stime statistiche, non certezze.</p>
+      <p>Dati: <a href="https://www.football-data.co.uk/" target="_blank" rel="noopener noreferrer">football-data.co.uk</a>, aggiornati di solito due volte a settimana.</p>
+    </details>
+  </main>
+
+  <script src="js/auth.js?v=2"></script>
+  <script src="js/calcio-modello.js?v=1"></script>
+  <script src="js/calcio.js?v=1"></script>
+</body>
+</html>

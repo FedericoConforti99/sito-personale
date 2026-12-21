@@ -40,6 +40,7 @@ function scheda(c) {
       <h3>${esc(c.titolo)}</h3>
       <p class="prezzo">${prezzoTesto(c)}</p>
       ${misure ? `<p class="misure">${misure}</p>` : ""}
+      <p class="anno">Anno di costruzione: <strong>${esc(c.anno_testo || c.anno_costruzione || "n.d.")}</strong></p>
       <p>${esc(luogo)}</p>
       ${c.note ? `<p>${esc(c.note)}</p>` : ""}
       ${c.attenzione ? `<p class="attenzione"><strong>Da verificare:</strong> ${esc(c.attenzione)}</p>` : ""}
@@ -83,7 +84,7 @@ function render() {
   document.body.style.visibility = "visible";
 
   const { data, error } = await db.from("case_vendita")
-    .select("id, titolo, comune, zona, indirizzo, prezzo, prezzo_tipo, prezzo_mq, mq, locali, venditore, fonte, url, note, attenzione, annuncio_del, verificato_il, stato");
+    .select("id, titolo, comune, zona, indirizzo, prezzo, prezzo_tipo, prezzo_mq, mq, locali, anno_costruzione, anno_testo, venditore, fonte, url, note, attenzione, annuncio_del, verificato_il, stato");
   if (error) {
     $("load-error").textContent = "Non riesco a caricare le case: " + error.message;
     $("lista").innerHTML = "";

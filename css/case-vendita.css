@@ -13,6 +13,7 @@
 .t-cooperativa { background: #e9e0d2; color: #6e5333; }
 .casa .prezzo { font-family: var(--serif); font-size: 1.6rem; font-weight: 600; line-height: 1.1; color: var(--text); }
 .casa .misure { color: var(--text); font-weight: 500; }
+.casa .anno strong { color: var(--text); font-weight: 600; }
 .casa .attenzione { background: #f8f0e0; border-radius: 10px; padding: 9px 12px; font-size: 0.85rem; color: var(--text); }
 .casa .date { font-size: 0.8rem; }
 .casa button.ghost.sm { margin-left: 0; }

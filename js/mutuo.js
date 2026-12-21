@@ -107,63 +107,67 @@ function situazione() {
 }
 
 /* ---------- Offerte ---------- */
-const perQuota = (o, s) => {
-  const ltv = Math.round(s.ltv * 10) / 10;
-  return ltv <= o.ltv_max && (o.ltv_min === 0 || ltv > o.ltv_min - 1);
-};
-const perRequisiti = (o) => (!o.solo_under36 || v.under36) && (!o.solo_classe_ab || v.classeAB);
+const quota = (s) => Math.round(s.ltv * 10) / 10;
+const elenco = (m) => m.length > 1 ? `${m.slice(0, -1).join(", ")} e ${m.at(-1)}` : m.join("");
+// Cosa manca perché l'offerta valga per te. Vuoto = adatta.
+function motivi(o, s) {
+  const m = [];
+  if (quota(s) > o.ltv_max) m.push(`un anticipo di almeno il ${100 - o.ltv_max}% (${euro(s.prezzo * (100 - o.ltv_max) / 100)})`);
+  if (o.solo_under36 && !v.under36) m.push("avere meno di 36 anni");
+  if (o.solo_classe_ab && !v.classeAB) m.push("una casa in classe A o B");
+  return m;
+}
 
-// Offerte adatte, dalla meno cara: rate di tutta la durata più spese iniziali
-function offerteAdatte(s) {
+// Tutte le offerte: prima quelle adatte, poi quelle a cui manca meno; a parità, dalla
+// meno cara (rate più spese iniziali).
+// Se l'anticipo non basta, i conti usano il mutuo massimo che quella offerta concede.
+function calcolaOfferte(s) {
   return offerte
-    .filter((o) => perQuota(o, s) && perRequisiti(o))
+    // Quelle per anticipi bassi non servono a chi ne ha uno più alto
+    .filter((o) => o.ltv_min === 0 || quota(s) > o.ltv_min - 1)
     .map((o) => {
-      const rata = rataMensile(s.mutuo, o.tan, s.anni);
-      return { ...o, rata, costo: rata * s.anni * 12 + Number(o.spese_iniziali || 0) };
+      const mutuo = Math.min(s.mutuo, s.prezzo * o.ltv_max / 100);
+      const rata = rataMensile(mutuo, o.tan, s.anni);
+      return { ...o, rata, mutuo, extra: rata * s.anni * 12 + Number(o.spese_iniziali || 0) - mutuo, manca: motivi(o, s) };
     })
-    .sort((a, b) => a.costo - b.costo);
+    .sort((a, b) => a.manca.length - b.manca.length || a.extra / a.mutuo - b.extra / b.mutuo);
 }
 const èTipo = (o, tipo) => tipo === "fisso" ? o.tipo === "fisso" : o.tipo !== "fisso";
 
 function rigaOfferta(o, migliore, s) {
   const url = urlSicuro(o.url);
+  const ridotto = o.mutuo < s.mutuo - 1;
   return `
-    <div class="mu-offerta${migliore ? " migliore" : ""}">
+    <div class="mu-offerta${migliore ? " migliore" : ""}${o.manca.length ? " non-adatta" : ""}">
       <div class="nome">
-        <strong>${esc(o.banca)}</strong>${migliore ? `<span class="mu-badge">La meno cara</span>` : ""}
+        <strong>${esc(o.banca)}</strong>${migliore ? `<span class="mu-badge">La meno cara per te</span>` : ""}
+        ${o.manca.length ? `<p class="serve">Serve ${elenco(o.manca)}</p>` : ""}
         <p>${esc(o.prodotto)}${o.condizioni ? `. ${esc(o.condizioni)}` : ""}</p>
         <p>Simulazione: ${esc(o.simulazione)}. ${url ? `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(o.fonte)}</a>` : esc(o.fonte)}</p>
       </div>
       <div class="dato"><span>TAN / TAEG</span><strong>${perc(o.tan)}</strong><span>${o.taeg == null ? "TAEG n.d." : perc(o.taeg)}</span></div>
-      <div class="dato"><span>Rata</span><strong>${euro(o.rata)}</strong></div>
-      <div class="dato"><span>Interessi e spese</span><strong>${euro(o.costo - s.mutuo)}</strong></div>
+      <div class="dato"><span>Rata</span><strong>${euro(o.rata)}</strong>${ridotto ? `<span>su ${euro(o.mutuo)}</span>` : ""}</div>
+      <div class="dato"><span>Interessi e spese</span><strong>${euro(o.extra)}</strong></div>
       <div class="azione"><button type="button" class="ghost sm" data-id="${o.id}" aria-label="Usa il tasso di ${esc(o.banca)}, ${esc(o.prodotto)}">Usa questo tasso</button></div>
     </div>`;
 }
 
-function renderOfferte(s, adatte) {
+function renderOfferte(s, lista) {
   if (!offerte.length) return;
   if (v.uso === "seconda" || !s.mutuo) {
-    $("offerte-intro").textContent = s.mutuo
-      ? "Le offerte raccolte valgono solo per la prima casa. Per la seconda casa i tassi sono di solito più alti."
+    $("offerte-intro").textContent = !s.prezzo ? "Inserisci il prezzo della casa per vedere le offerte."
+      : s.mutuo ? "Le offerte raccolte valgono solo per la prima casa. Per la seconda casa i tassi sono di solito più alti."
       : "Con questo anticipo non ti serve un mutuo.";
     $("offerte-lista").innerHTML = "";
     return;
   }
   const data = offerte.map((o) => o.verificato_il).sort()[0];
   $("offerte-intro").textContent = `Tassi letti sui siti di confronto il ${fmtData(data)}. Sono indicativi: rata e costo sono ricalcolati sul tuo mutuo, ma la banca può proporti un tasso diverso.`;
-  const nascoste = offerte.filter((o) => perQuota(o, s) && !perRequisiti(o));
-  const spunte = [
-    !v.under36 && nascoste.some((o) => o.solo_under36) && "“Ho meno di 36 anni”",
-    !v.classeAB && nascoste.some((o) => o.solo_classe_ab) && "“Classe energetica A o B”",
-  ].filter(Boolean).join(" e ");
-  const avviso = nascoste.length
-    ? `<p class="mu-casa">${nascoste.length === 1 ? "C'è un'altra offerta riservata" : `Ci sono altre ${nascoste.length} offerte riservate`}: spunta, se valgono per te, ${spunte}.</p>` : "";
+  const avviso = quota(s) > LTV_MAX
+    ? `<p class="mu-casa">Il tuo anticipo è di ${euro(s.anticipo)}, il ${num(100 - s.ltv, 0)}% del prezzo. La maggior parte delle offerte chiede almeno il ${100 - LTV_MAX}%, cioè ${euro(s.prezzo * (100 - LTV_MAX) / 100)}. <button type="button" class="mu-link" id="anticipo20">Prova con il ${100 - LTV_MAX}%</button></p>` : "";
   const blocco = (tipo, titolo, nota) => {
-    const lista = adatte.filter((o) => èTipo(o, tipo));
-    return `<h3>${titolo}</h3>${nota}` + (lista.length
-      ? `<div class="mu-elenco">${lista.map((o, i) => rigaOfferta(o, i === 0, s)).join("")}</div>`
-      : `<p class="muted">Nessuna offerta raccolta per questa situazione.${s.ltv > LTV_MAX ? " Prova con un anticipo di almeno il 20%." : ""}</p>`);
+    const righe = lista.filter((o) => èTipo(o, tipo));
+    return `<h3>${titolo}</h3>${nota}<div class="mu-elenco">${righe.map((o, i) => rigaOfferta(o, i === 0 && !o.manca.length, s)).join("")}</div>`;
   };
   $("offerte-lista").innerHTML = avviso + blocco("fisso", "Tasso fisso", "")
     + blocco("variabile", "Tasso variabile", `<p class="muted">Rata e costo valgono solo se il tasso resta quello di oggi.</p>`);
@@ -262,14 +266,17 @@ function riquadroPiano(s, rata, aperto) {
 
 function render() {
   const s = situazione();
-  const adatte = offerteAdatte(s);
+  const lista = calcolaOfferte(s);
   // Finché non scegli tu un tasso, uso quello dell'offerta meno cara del tipo scelto
   if (!v.tanScelto) {
-    const migliore = v.uso === "prima" ? adatte.find((o) => èTipo(o, v.tipo)) : null;
+    const delTipo = v.uso === "prima" && s.mutuo ? lista.filter((o) => èTipo(o, v.tipo)) : [];
+    // Se nessuna è adatta, ne prendo almeno una pensata per questo anticipo
+    const migliore = delTipo.find((o) => !o.manca.length) || delTipo.find((o) => o.mutuo >= s.mutuo - 1) || delTipo[0];
     v.tan = migliore ? Number(migliore.tan) : null;
     scriviNumero("tan");
-    $("tan-nota").textContent = migliore ? `Tasso di ${migliore.banca}, la meno cara tra le offerte qui sotto.`
-      : "Nessuna offerta raccolta per questo caso: scrivi tu il tasso.";
+    $("tan-nota").textContent = !migliore ? "Le offerte raccolte valgono solo per la prima casa: scrivi tu il tasso."
+      : migliore.manca.length ? `Tasso indicativo di ${migliore.banca}: serve però ${elenco(migliore.manca)}.`
+      : `Tasso di ${migliore.banca}, la meno cara per te tra le offerte qui sotto.`;
   } else {
     $("tan-nota").innerHTML = `Tasso scelto da te. <button type="button" class="mu-link" id="tan-auto">Usa quello dell'offerta migliore</button>`;
   }
@@ -285,7 +292,7 @@ function render() {
     const rata = rataMensile(s.mutuo, v.tan, s.anni);
     $("risultati").innerHTML = riquadroRata(s, rata) + riquadroReddito(rata) + riquadroSpese(s) + riquadroPiano(s, rata, aperto);
   }
-  renderOfferte(s, adatte);
+  renderOfferte(s, lista);
 }
 
 function riempiModulo() {
@@ -328,6 +335,13 @@ $("svuota").addEventListener("click", () => {
   aggiorna();
 });
 $("offerte-lista").addEventListener("click", (e) => {
+  if (e.target.id === "anticipo20") {
+    v.anticipoIn = "perc";
+    v.anticipo = 100 - LTV_MAX;
+    riempiModulo();
+    aggiorna();
+    return;
+  }
   const b = e.target.closest("button[data-id]");
   if (!b) return;
   const o = offerte.find((x) => x.id === Number(b.dataset.id));

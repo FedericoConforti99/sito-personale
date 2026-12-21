@@ -1,0 +1,28 @@
+/* Pagina Trading: usa la palette di style.css */
+:root {
+  --su: #4d7a4e;
+  --giu: var(--error);
+  --media2: #b8791f;
+}
+
+.tr-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin: 18px 0 14px; }
+.tr-bar select { width: auto; margin: 0; padding: 8px 12px; font-size: 0.95rem; }
+.tr-bar button.ghost { margin: 0; padding: 7px 14px; font-size: 0.88rem; font-weight: 500; }
+
+.tr-opz { display: inline-flex; align-items: center; gap: 6px; margin: 0; font-size: 0.88rem; color: var(--muted); cursor: pointer; }
+.tr-opz input { width: auto; margin: 0; padding: 0; accent-color: var(--accent); }
+
+.tr-box { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px; box-shadow: 0 8px 30px rgba(80, 60, 30, 0.06); }
+.tr-legenda { min-height: 22px; margin-bottom: 6px; font-size: 0.88rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.tr-legenda b { color: var(--text); font-weight: 600; }
+.tr-legenda .su { color: var(--su); }
+.tr-legenda .giu { color: var(--giu); }
+#grafico { width: 100%; height: 460px; }
+.tr-stato { margin: 10px 0 0; font-size: 0.85rem; min-height: 1.2em; }
+.tr-stato.errore { color: var(--error); }
+.tr-piccolo { font-size: 0.82rem; line-height: 1.5; margin: 12px 0 0; }
+
+.tr-token { max-width: 380px; margin: 20px 0; padding: 24px 22px; }
+.tr-token[hidden] { display: none; }
+
+@media (max-width: 600px) { #grafico { height: 340px; } }

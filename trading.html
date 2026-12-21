@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Trading</title>
+  <link rel="stylesheet" href="css/style.css?v=5">
+  <link rel="stylesheet" href="css/trading.css?v=1">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/config.js"></script>
+</head>
+<body style="visibility:hidden">
+  <header class="top">
+    <a class="back" href="home.html">← Home</a>
+    <a class="avatar" href="profilo.html" aria-label="Il mio profilo"></a>
+  </header>
+
+  <main class="wide">
+    <h2>Trading</h2>
+    <p class="muted">Storico giornaliero dei titoli e prova delle strategie. Solo simulazione: nessun ordine reale.</p>
+
+    <form class="card tr-token" id="form-token" hidden>
+      <label for="campo-token">Password dei dati (APP_TOKEN)</label>
+      <input type="password" id="campo-token" autocomplete="off" placeholder="APP_TOKEN">
+      <p class="error" id="errore-token" role="alert"></p>
+      <button type="submit">Entra</button>
+      <p class="muted tr-piccolo">Resta solo in questa scheda del browser e si cancella alla chiusura.</p>
+    </form>
+
+    <div id="area-grafico">
+      <div class="tr-bar">
+        <select id="titolo" aria-label="Titolo"></select>
+        <div class="filters" id="periodi" role="group" aria-label="Periodo">
+          <button type="button" class="chip" data-r="1m">1M</button>
+          <button type="button" class="chip" data-r="6m">6M</button>
+          <button type="button" class="chip active" data-r="1y">1A</button>
+          <button type="button" class="chip" data-r="5y">5A</button>
+          <button type="button" class="chip" data-r="max">Max</button>
+        </div>
+        <label class="tr-opz"><input type="checkbox" id="sma50"> Media 50</label>
+        <label class="tr-opz"><input type="checkbox" id="sma200"> Media 200</label>
+        <label class="tr-opz"><input type="checkbox" id="segnali"> Incroci 50/200</label>
+        <button type="button" class="ghost" id="aggiorna">Aggiorna dati</button>
+      </div>
+
+      <div class="tr-box">
+        <div id="legenda" class="tr-legenda"></div>
+        <div id="grafico"></div>
+        <p class="muted tr-stato" id="stato" aria-live="polite"></p>
+      </div>
+
+      <p class="muted tr-piccolo">
+        Prezzi giornalieri corretti per gli split. Gli incroci tra la media a 50 e a 200 giorni sono solo un esempio
+        di come appariranno i segnali delle strategie sul grafico: non sono un consiglio di investimento.
+      </p>
+    </div>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js"></script>
+  <script src="js/auth.js?v=2"></script>
+  <script src="js/trading.js?v=1"></script>
+</body>
+</html>

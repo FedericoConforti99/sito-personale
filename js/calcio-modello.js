@@ -377,5 +377,75 @@
     return out;
   }
 
-  global.CalcioModello = { stima, prevedi, implicite, impliciteOU, classifica, statLega, verifica, incerta, favorita, mercati, storicoIncerte, alternative, storicoPrevisioni };
+  /* ---------- Strategie ---------- */
+
+  // Tutte le giocate che una strategia può scegliere per una partita.
+  // quota: quota media dei bookmaker quando la fonte la dà (1X2 e Over/Under 2,5).
+  function giocate(pr, p) {
+    const q = (x) => (x ? Number(x) : null);
+    return [
+      { chiave: "1", gruppo: "esito", nome: `1 · vince ${p.casa}`, p: pr.uno, quota: q(p.quota_1), esito: (a, b) => a > b },
+      { chiave: "X", gruppo: "esito", nome: "X · pareggio", p: pr.x, quota: q(p.quota_x), esito: (a, b) => a === b },
+      { chiave: "2", gruppo: "esito", nome: `2 · vince ${p.ospite}`, p: pr.due, quota: q(p.quota_2), esito: (a, b) => a < b },
+      { chiave: "1X", gruppo: "doppia", nome: "1X", p: pr.unoX, esito: (a, b) => a >= b },
+      { chiave: "X2", gruppo: "doppia", nome: "X2", p: pr.xDue, esito: (a, b) => a <= b },
+      { chiave: "12", gruppo: "doppia", nome: "12", p: pr.unoDue, esito: (a, b) => a !== b },
+      { chiave: "O15", gruppo: "gol", nome: "Over 1,5", p: pr.over[1.5], esito: (a, b) => a + b >= 2 },
+      { chiave: "U35", gruppo: "gol", nome: "Under 3,5", p: pr.under[3.5], esito: (a, b) => a + b <= 3 },
+      { chiave: "O25", gruppo: "gol", nome: "Over 2,5", p: pr.over[2.5], quota: q(p.quota_over25), esito: (a, b) => a + b >= 3 },
+      { chiave: "U25", gruppo: "gol", nome: "Under 2,5", p: pr.under[2.5], quota: q(p.quota_under25), esito: (a, b) => a + b <= 2 },
+      { chiave: "GG", gruppo: "gol", nome: "GG", p: pr.gg, esito: (a, b) => a > 0 && b > 0 },
+      { chiave: "NG", gruppo: "gol", nome: "NG", p: 1 - pr.gg, esito: (a, b) => a === 0 || b === 0 },
+      { chiave: "SC", gruppo: "segna", nome: `Segna ${p.casa}`, p: pr.segnaCasa, esito: (a) => a > 0 },
+      { chiave: "SO", gruppo: "segna", nome: `Segna ${p.ospite}`, p: pr.segnaOspite, esito: (a, b) => b > 0 },
+    ];
+  }
+
+  const migliore = (lista) => lista.reduce((m, g) => (!m || g.p > m.p ? g : m), null);
+
+  // Strategie pronte. Ognuna, data la lista di giocate di una partita, ne sceglie una o nessuna.
+  // regola "soglie": esito 1X2 più probabile se ≥ s1, altrimenti la giocata più probabile
+  // tra le altre se ≥ s2, altrimenti niente.
+  function regolaSoglie(s1, s2) {
+    return (gs) => {
+      const e = migliore(gs.filter((g) => g.gruppo === "esito"));
+      if (e.p >= s1) return e;
+      if (s2 === null || s2 === undefined) return null;
+      const a = migliore(gs.filter((g) => g.gruppo !== "esito"));
+      return a && a.p >= s2 ? a : null;
+    };
+  }
+  const STRATEGIE = [
+    { id: "sempre", nome: "Sempre l'esito 1X2 più probabile", regola: (gs) => migliore(gs.filter((g) => g.gruppo === "esito")) },
+    { id: "e60", nome: "Solo esiti 1X2 sopra il 60%", regola: regolaSoglie(0.6, null) },
+    { id: "e60a75", nome: "Esito sopra il 60%, altrimenti un'altra giocata sopra il 75%", regola: regolaSoglie(0.6, 0.75) },
+    { id: "e50a70", nome: "Esito sopra il 50%, altrimenti un'altra giocata sopra il 70%", regola: regolaSoglie(0.5, 0.7) },
+    { id: "max", nome: "La giocata più probabile in assoluto", regola: (gs) => migliore(gs) },
+    { id: "dc", nome: "Sempre la doppia chance della favorita", regola: (gs) => { const e = migliore(gs.filter((g) => g.gruppo === "esito")); return gs.find((g) => g.chiave === (e.chiave === "2" ? "X2" : "1X")); } },
+    { id: "o15", nome: "Sempre Over 1,5", regola: (gs) => gs.find((g) => g.chiave === "O15") },
+    { id: "ou25", nome: "Over o Under 2,5, il più probabile", regola: (gs) => migliore(gs.filter((g) => g.chiave === "O25" || g.chiave === "U25")) },
+    { id: "valore", nome: "Valore: 1X2 dove la quota paga più del 10% sopra quella equa", regola: (gs) => migliore(gs.filter((g) => g.gruppo === "esito" && g.quota && g.p * g.quota >= 1.1)) },
+  ];
+
+  // Applica una regola alle previsioni "di allora" (da storicoPrevisioni).
+  // Il rendimento si calcola solo sulle giocate che hanno una quota vera dei bookmaker.
+  function valutaStrategia(storico, regola) {
+    const scelte = [];
+    let giocate_ = 0, vinte = 0, conQuota = 0, profitto = 0, pSomma = 0;
+    storico.forEach((s) => {
+      if (!s.pr) return;
+      const p = s.partita;
+      const g = regola(giocate(s.pr, p), s);
+      if (!g) { scelte.push({ s, g: null }); return; }
+      const ok = g.esito(p.gol_casa, p.gol_ospite);
+      giocate_++; pSomma += g.p;
+      if (ok) vinte++;
+      if (g.quota) { conQuota++; profitto += ok ? g.quota - 1 : -1; }
+      scelte.push({ s, g, ok });
+    });
+    return { scelte, giocate: giocate_, vinte, saltate: scelte.length - giocate_, attese: pSomma,
+      conQuota, profitto, rendimento: conQuota ? profitto / conQuota : null, tuttoConQuota: conQuota === giocate_ && giocate_ > 0 };
+  }
+
+  global.CalcioModello = { stima, prevedi, implicite, impliciteOU, classifica, statLega, verifica, incerta, favorita, mercati, storicoIncerte, alternative, storicoPrevisioni, giocate, regolaSoglie, STRATEGIE, valutaStrategia };
 })(typeof window !== "undefined" ? window : globalThis);

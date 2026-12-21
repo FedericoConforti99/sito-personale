@@ -131,3 +131,20 @@ a.cl-riga:hover { background: #faf5ee; }
   .cl-riga.cl-passata { grid-template-columns: 48px 1fr; }
 }
 @media (max-width: 420px) { .cl-schede { gap: 14px; } .cl-schede a { font-size: 0.88rem; } }
+
+/* strategie */
+.cl-tua { margin-top: 14px; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; }
+.cl-tua h3 { margin: 0 0 8px; font-size: 1.3rem; }
+.cl-soglie { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px 18px; }
+.cl-soglie label { margin: 0; font-size: 0.88rem; }
+.cl-soglie label span { display: flex; align-items: center; gap: 6px; margin-top: 4px; color: var(--text); }
+.cl-soglie input { width: 90px; margin: 0; padding: 8px 10px; }
+.cl-soglie button { margin: 0; }
+.cl-strat tr.sel td { background: #faf2e4; }
+.cl-strat td:first-child a { white-space: normal; }
+.cl-strat-g { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); margin-top: 8px; }
+.cl-strat-g summary { display: flex; justify-content: space-between; gap: 12px; padding: 11px 16px; cursor: pointer; font-size: 0.92rem; }
+.cl-strat-g summary span { color: var(--muted); }
+.cl-strat-g .cl-lista { margin: 0; border: 0; border-top: 1px solid var(--line); border-radius: 0 0 var(--radius) var(--radius); }
+.cl-strat td:first-child { min-width: 170px; }
+@media (max-width: 520px) { .cl-strat .att { display: none; } .cl-strat td:first-child { min-width: 150px; } }

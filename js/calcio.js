@@ -318,6 +318,106 @@ function renderGiornate(arg) {
   $("sel-giornata").addEventListener("change", (e) => { location.hash = "giornate/" + e.target.value; });
 }
 
+/* ---------------- Strategie ---------------- */
+
+function leggiSoglie() {
+  const d = JSON.parse(localStorage.getItem("calcio.soglie") || "null") || { s1: 60, s2: 75 };
+  return d;
+}
+
+function regolaPersonale() {
+  const { s1, s2 } = leggiSoglie();
+  return M.regolaSoglie(s1 / 100, s2 === "" || s2 === null ? null : s2 / 100);
+}
+
+function segnoRend(r) {
+  if (r === null || r === undefined) return "–";
+  const v = Math.round(r * 1000) / 10;
+  return (v > 0 ? "+" : "") + String(v).replace(".", ",") + "%";
+}
+
+function renderStrategie(arg) {
+  const storicoP = passate();
+  if (!storicoP.some((s) => s.pr)) { $("sez-strategie").innerHTML = `<p class="muted">Servono più partite giocate.</p>`; return; }
+  const soglie = leggiSoglie();
+  const pers = { id: "tua", nome: `La tua: esito sopra il ${soglie.s1}%${soglie.s2 !== "" && soglie.s2 !== null ? `, altrimenti un'altra giocata sopra il ${soglie.s2}%` : ", altrimenti niente"}`, regola: regolaPersonale() };
+  const tutte_ = [pers, ...M.STRATEGIE];
+  const scelta = tutte_.find((x) => x.id === arg) || pers;
+  const risultati = tutte_.map((st) => ({ st, v: M.valutaStrategia(storicoP, st.regola) }));
+  const vSc = risultati.find((r) => r.st === scelta).v;
+
+  const tab = risultati.map(({ st, v }) => `<tr class="${st === scelta ? "sel" : ""}">
+    <td><a href="#strategie/${st.id}">${esc(st.nome)}</a></td>
+    <td class="n">${v.giocate}</td><td class="n"><b>${v.vinte}</b></td><td class="n">${v.giocate ? pct(v.vinte / v.giocate) : "–"}</td>
+    <td class="n muted att">${v.giocate ? dec(v.attese, 0) : "–"}</td>
+    <td class="n">${v.conQuota ? segnoRend(v.rendimento) + (v.tuttoConQuota ? "" : ` <small class="muted">(${v.conQuota})</small>`) : "–"}</td></tr>`).join("");
+
+  // dettaglio per giornata della strategia scelta
+  const perG = {};
+  vSc.scelte.forEach((c) => { (perG[c.s.giornata] = perG[c.s.giornata] || []).push(c); });
+  const giornate = Object.keys(perG).map(Number).sort((a, b) => b - a);
+  const dettaglio = giornate.map((g) => {
+    const cs = perG[g];
+    const gioc = cs.filter((c) => c.g);
+    const ok = gioc.filter((c) => c.ok).length;
+    return `<details class="cl-strat-g"><summary><b>Giornata ${g}</b><span>${gioc.length ? `${ok}/${gioc.length} indovinate` : "nessuna giocata"}</span></summary>
+      <div class="cl-lista">${cs.map((c) => {
+        const p = c.s.partita;
+        return `<div class="cl-riga statica"><span class="cl-ora">${esc(dataBreve(p.data))}</span>
+          <span class="cl-match">${esc(p.casa)} <b class="cl-ris">${p.gol_casa}-${p.gol_ospite}</b> ${esc(p.ospite)}
+          <small>${c.g ? `Giocata: <b>${esc(c.g.nome)}</b> · ${pct(c.g.p)}${c.g.quota ? ` · quota ${dec(c.g.quota)}` : ""}` : "Saltata: nessuna giocata supera le soglie"}</small></span>
+          ${c.g ? `<i class="cl-esito ${c.ok ? "si" : "no"}">${c.ok ? "✓ presa" : "✗ persa"}</i>` : `<span></span>`}</div>`;
+      }).join("")}</div></details>`;
+  }).join("");
+
+  // cosa giocherebbe sulle prossime partite
+  const mod = modello();
+  const pross = prossime().map((p) => {
+    const pr = M.prevedi(mod, p.casa, p.ospite);
+    const g = scelta.regola(M.giocate(pr, p), { pr, partita: p });
+    return `<a class="cl-riga" href="#partita/${p.id}"><span class="cl-ora">${esc(dataBreve(p.data))}</span>
+      <span class="cl-match"><b>${esc(p.casa)}</b> – <b>${esc(p.ospite)}</b><small>${g ? `Giocata: <b>${esc(g.nome)}</b> · ${pct(g.p)} · quota equa ${dec(1 / g.p)}` : "Nessuna giocata"}</small></span><span></span></a>`;
+  }).join("");
+
+  $("sez-strategie").innerHTML = `
+    <p class="cl-piccolo">Ogni strategia sceglie al massimo una giocata per partita, usando la previsione che il modello avrebbe fatto quel giorno con le sole partite precedenti. Poi la confronto con il risultato vero. Si parte dalla giornata 2.</p>
+
+    <form class="cl-tua" id="form-soglie">
+      <h3>La tua strategia</h3>
+      <div class="cl-soglie">
+        <label>Gioca l'esito 1X2 se supera<span><input type="number" id="s1" min="34" max="95" step="1" value="${esc(soglie.s1)}"> %</span></label>
+        <label>Altrimenti un'altra giocata se supera<span><input type="number" id="s2" min="50" max="99" step="1" value="${esc(soglie.s2 ?? "")}" placeholder="niente"> %</span></label>
+        <button type="submit" class="primary-sm">Calcola</button>
+      </div>
+      <p class="muted cl-piccolo">Le altre giocate sono doppia chance (1X, X2, 12), Over/Under 1,5, 2,5 e 3,5, GG/NG e "segna la squadra". Lascia vuoto il secondo campo per saltare le partite sotto la prima soglia.</p>
+    </form>
+
+    <h3 class="cl-titolo">Confronto tra strategie</h3>
+    <div class="table-wrap"><table class="cl-tab cl-strat">
+      <thead><tr><th>Strategia</th><th class="n">Giocate</th><th class="n">Prese</th><th class="n">%</th><th class="n att" title="Quante ne avrebbe prese secondo le probabilità del modello">Attese</th><th class="n" title="Guadagno o perdita per ogni euro puntato, solo sulle giocate con quota vera (1X2 e Over/Under 2,5)">Rendimento</th></tr></thead>
+      <tbody>${tab}</tbody></table></div>
+    <p class="muted cl-piccolo">"Attese" è quante giocate avrebbe dovuto prendere secondo il modello: se le prese sono vicine, le probabilità sono ben tarate. Il rendimento usa la quota media dei bookmaker ed è calcolato solo sulle giocate 1X2 e Over/Under 2,5 (tra parentesi quante sono, se non tutte). Con poche partite può dipendere molto dal caso.</p>
+
+    <h3 class="cl-titolo">${esc(scelta.nome)}</h3>
+    <div class="cl-tiles">
+      ${tile("Prese", `${vSc.vinte}/${vSc.giocate}`, vSc.giocate ? pct(vSc.vinte / vSc.giocate) : "")}
+      ${tile("Saltate", vSc.saltate)}
+      ${tile("Rendimento", segnoRend(vSc.rendimento), vSc.conQuota ? `su ${vSc.conQuota} giocate con quota` : "nessuna giocata con quota")}
+    </div>
+    ${pross ? `<h3 class="cl-titolo">Cosa giocherebbe nelle prossime partite</h3><div class="cl-lista">${pross}</div>` : ""}
+    <h3 class="cl-titolo">Giornata per giornata</h3>
+    ${dettaglio}`;
+
+  $("form-soglie").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const a = Math.min(95, Math.max(34, parseInt($("s1").value, 10) || 60));
+    const bRaw = $("s2").value.trim();
+    const b = bRaw === "" ? "" : Math.min(99, Math.max(50, parseInt(bRaw, 10) || 75));
+    localStorage.setItem("calcio.soglie", JSON.stringify({ s1: a, s2: b }));
+    if (location.hash === "#strategie/tua") renderStrategie("tua"); else location.hash = "strategie/tua";
+  });
+}
+
 /* ---------------- Dettaglio previsione ---------------- */
 
 function htmlPrevisione(casa, ospite, partita) {
@@ -518,13 +618,14 @@ function renderLeghe() {
 
 function render() {
   const [sez, arg] = (location.hash.slice(1) || "campionato").split("/");
-  const sezione = ["campionato", "prossime", "giornate", "confronto", "partita", "squadra"].includes(sez) ? sez : "campionato";
+  const sezione = ["campionato", "prossime", "giornate", "strategie", "confronto", "partita", "squadra"].includes(sez) ? sez : "campionato";
   document.querySelectorAll(".cl-sez").forEach((s) => { s.hidden = s.id !== "sez-" + sezione; });
   const scheda = sezione === "partita" ? "prossime" : sezione === "squadra" ? "campionato" : sezione;
   document.querySelectorAll("#schede a").forEach((a) => a.classList.toggle("active", a.dataset.s === scheda));
   if (sezione === "campionato") renderCampionato();
   else if (sezione === "prossime") renderProssime();
   else if (sezione === "giornate") renderGiornate(arg);
+  else if (sezione === "strategie") renderStrategie(arg);
   else if (sezione === "confronto") renderConfronto();
   else if (sezione === "partita") renderPartita(arg);
   else if (sezione === "squadra") renderSquadra(decodeURIComponent(arg || ""));

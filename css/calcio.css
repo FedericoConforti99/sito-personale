@@ -114,3 +114,20 @@ a.cl-riga:hover { background: #faf5ee; }
 .cl-incerta h3 { margin: 0 0 6px; font-size: 1.3rem; }
 .cl-incerta > p { margin: 0 0 10px; font-size: 0.92rem; line-height: 1.5; }
 .cl-incerta .table-wrap { box-shadow: none; }
+
+/* giornate precedenti */
+.cl-nav-giornata { display: flex; align-items: center; gap: 10px; margin-top: 14px; }
+.cl-nav-giornata select { width: auto; margin: 0; padding: 8px 12px; }
+.ghost-link { display: inline-flex; align-items: center; justify-content: center; width: 38px; height: 38px; border: 1px solid var(--soft-hover); border-radius: 10px; text-decoration: none; color: var(--text); background: var(--card); }
+.ghost-link:hover { background: #f6efe5; }
+.ghost-link.off { opacity: .35; pointer-events: none; }
+.cl-riga.cl-passata { grid-template-columns: 64px 1fr 220px; }
+.cl-ris { font-family: var(--serif); font-size: 1.2rem; padding: 0 4px; }
+.cl-esiti { display: flex; flex-wrap: wrap; gap: 4px 6px; margin-top: 6px; }
+.cl-esito { font-style: normal; font-size: 0.72rem; font-weight: 600; border-radius: 999px; padding: 1px 8px; }
+.cl-esito.si { background: #e3eadb; color: #3f5f30; }
+.cl-esito.no { background: #f5e0da; color: #a8432f; }
+@media (max-width: 720px) {
+  .cl-riga.cl-passata { grid-template-columns: 48px 1fr; }
+}
+@media (max-width: 420px) { .cl-schede { gap: 14px; } .cl-schede a { font-size: 0.88rem; } }

@@ -353,5 +353,29 @@
       .slice(0, 3);
   }
 
-  global.CalcioModello = { stima, prevedi, implicite, impliciteOU, classifica, statLega, verifica, incerta, favorita, mercati, storicoIncerte, alternative };
+  // Le previsioni "di allora" di ogni partita giocata: per ciascun giorno il modello
+  // usa solo le partite giocate prima. Con meno di minimoPartite precedenti non si prevede.
+  // La giornata è stimata contando le partite già giocate dalle due squadre.
+  function storicoPrevisioni(partite, minimoPartite) {
+    const gioc = partite.filter((p) => p.giocata).sort((a, b) => (a.data < b.data ? -1 : a.data > b.data ? 1 : 0));
+    const contate = {};
+    const out = [];
+    let giorno = null, mod = null;
+    gioc.forEach((p, i) => {
+      contate[p.casa] = (contate[p.casa] || 0) + 1;
+      contate[p.ospite] = (contate[p.ospite] || 0) + 1;
+      const giornata = Math.max(contate[p.casa], contate[p.ospite]);
+      if (p.data !== giorno) {
+        giorno = p.data;
+        const prima = gioc.filter((x) => x.data < giorno);
+        mod = prima.length >= (minimoPartite || 10) ? stima(prima, giorno) : null;
+        mod && (mod.pochi = prima.length < 40);
+      }
+      const pr = mod ? prevedi(mod, p.casa, p.ospite) : null;
+      out.push({ partita: p, giornata, pr, pochiDati: !!(mod && mod.pochi), incerta: pr ? incerta(pr) : false });
+    });
+    return out;
+  }
+
+  global.CalcioModello = { stima, prevedi, implicite, impliciteOU, classifica, statLega, verifica, incerta, favorita, mercati, storicoIncerte, alternative, storicoPrevisioni };
 })(typeof window !== "undefined" ? window : globalThis);

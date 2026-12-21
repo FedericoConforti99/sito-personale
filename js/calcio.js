@@ -23,7 +23,8 @@ let utente = null;
 let tutte = [];            // tutte le righe della stagione
 let lega = localStorage.getItem("calcio.lega") || "I1";
 const cacheModelli = {};   // lega -> modello stimato
-const cacheStorico = {};   // lega -> come sono andate le alternative nelle partite incerte
+const cacheStorico = {};
+const cachePassate = {};   // lega -> previsioni "di allora" delle partite giocate   // lega -> come sono andate le alternative nelle partite incerte
 
 function stagioneCorrente(d = new Date()) {
   const y = d.getUTCFullYear() % 100;
@@ -65,6 +66,7 @@ async function leggiTabella() {
     quota_over25: r.quota_over25 && Number(r.quota_over25), quota_under25: r.quota_under25 && Number(r.quota_under25) }));
   Object.keys(cacheModelli).forEach((k) => delete cacheModelli[k]);
   Object.keys(cacheStorico).forEach((k) => delete cacheStorico[k]);
+  Object.keys(cachePassate).forEach((k) => delete cachePassate[k]);
 }
 
 function ultimoAggiornamento() {
@@ -237,6 +239,83 @@ function renderProssime() {
   const nInc = lista.filter((p) => M.incerta(M.prevedi(mod, p.casa, p.ospite))).length;
   $("sez-prossime").innerHTML = (nInc ? `<p class="muted cl-piccolo">${nInc === 1 ? "Una partita è segnata come incerta" : nInc + " partite sono segnate come incerte"}: l'esito 1X2 è difficile da prevedere, quindi trovi delle giocate alternative più probabili.</p>` : "")
     + `<div class="cl-lista">${righe}</div>`;
+}
+
+/* ---------------- Giornate precedenti ---------------- */
+
+function passate(l = lega) {
+  if (!cachePassate[l]) cachePassate[l] = M.storicoPrevisioni(partiteLega(l), 10);
+  return cachePassate[l];
+}
+
+// confronto tra previsione e risultato di una partita giocata
+function verdetto(s) {
+  const p = s.partita, pr = s.pr;
+  const vero = p.gol_casa > p.gol_ospite ? 0 : p.gol_casa === p.gol_ospite ? 1 : 2;
+  const pm = [pr.uno, pr.x, pr.due];
+  const fav = pm.indexOf(Math.max(...pm));
+  const es = pr.esatti[0];
+  return {
+    fav, pFav: pm[fav], vero,
+    esito: fav === vero,
+    esatto: es.casa === p.gol_casa && es.ospite === p.gol_ospite,
+    ou: (pr.over[2.5] > 0.5) === (p.gol_casa + p.gol_ospite > 2.5),
+    gg: (pr.gg > 0.5) === (p.gol_casa > 0 && p.gol_ospite > 0),
+  };
+}
+
+function renderGiornate(arg) {
+  const tutteP = passate();
+  if (!tutteP.length) { $("sez-giornate").innerHTML = `<p class="muted">Nessuna partita giocata per ora.</p>`; return; }
+  const numeri = [...new Set(tutteP.map((s) => s.giornata))].sort((a, b) => a - b);
+  let g = parseInt(arg, 10);
+  if (!numeri.includes(g)) g = numeri[numeri.length - 1];
+  const idx = numeri.indexOf(g);
+  const lista = tutteP.filter((s) => s.giornata === g);
+  const conPrev = lista.filter((s) => s.pr);
+  const v = conPrev.map(verdetto);
+  const conta = (k) => v.filter((x) => x[k]).length;
+
+  // riepilogo di tutta la stagione (stesse regole)
+  const tuttiV = tutteP.filter((s) => s.pr).map(verdetto);
+  const tot = (k) => tuttiV.filter((x) => x[k]).length;
+
+  const nomeEsito = (i, p) => (i === 0 ? `vince ${p.casa}` : i === 2 ? `vince ${p.ospite}` : "pareggio");
+  const segno = (ok, testo) => `<i class="cl-esito ${ok ? "si" : "no"}">${ok ? "✓" : "✗"} ${testo}</i>`;
+
+  const righe = lista.map((s) => {
+    const p = s.partita;
+    const ris = `<span class="cl-match">${esc(p.casa)} <b class="cl-ris">${p.gol_casa}-${p.gol_ospite}</b> ${esc(p.ospite)}`;
+    if (!s.pr) {
+      return `<div class="cl-riga statica"><span class="cl-ora">${esc(dataBreve(p.data))}</span>${ris}<small>Nessuna previsione: era la prima giornata, non c'erano ancora partite da cui stimare le squadre.</small></span><span></span></div>`;
+    }
+    const x = verdetto(s);
+    const es = s.pr.esatti[0];
+    return `<div class="cl-riga statica cl-passata">
+      <span class="cl-ora">${esc(dataBreve(p.data))}</span>
+      ${ris}${s.incerta ? ` <i class="cl-badge-incerta">Incerta</i>` : ""}
+        <small>Previsto: ${esc(nomeEsito(x.fav, p))} (${pct(x.pFav)}) · risultato più probabile ${es.casa}-${es.ospite} · Over 2,5 ${pct(s.pr.over[2.5])}${p.xg_casa !== null ? ` · xG reali ${dec(p.xg_casa)}-${dec(p.xg_ospite)}` : ""}</small>
+        <span class="cl-esiti">${segno(x.esito, "esito")}${segno(x.esatto, "risultato esatto")}${segno(x.ou, "Over/Under 2,5")}${segno(x.gg, "GG/NG")}</span></span>
+      <span class="cl-mini">${barra1x2(s.pr.uno, s.pr.x, s.pr.due, p.casa, p.ospite)}</span>
+    </div>`;
+  }).join("");
+
+  $("sez-giornate").innerHTML = `
+    <p class="cl-piccolo">Per ogni partita già giocata vedi la previsione che il modello avrebbe fatto quel giorno, usando solo le partite precedenti, e il risultato vero.</p>
+    <div class="cl-nav-giornata">
+      <a class="ghost-link${idx > 0 ? "" : " off"}" href="#giornate/${numeri[Math.max(0, idx - 1)]}" aria-label="Giornata precedente">←</a>
+      <select id="sel-giornata" aria-label="Giornata">${numeri.map((n) => `<option value="${n}"${n === g ? " selected" : ""}>Giornata ${n}</option>`).join("")}</select>
+      <a class="ghost-link${idx < numeri.length - 1 ? "" : " off"}" href="#giornate/${numeri[Math.min(numeri.length - 1, idx + 1)]}" aria-label="Giornata successiva">→</a>
+    </div>
+    ${conPrev.length ? `<div class="cl-tiles">
+      ${tile("Esito indovinato", `${conta("esito")}/${v.length}`, `Stagione: ${tot("esito")}/${tuttiV.length} · ${pct(tot("esito") / tuttiV.length)}`)}
+      ${tile("Risultato esatto", `${conta("esatto")}/${v.length}`, `Stagione: ${tot("esatto")}/${tuttiV.length} · ${pct(tot("esatto") / tuttiV.length)}`)}
+      ${tile("Over/Under 2,5", `${conta("ou")}/${v.length}`, `Stagione: ${tot("ou")}/${tuttiV.length} · ${pct(tot("ou") / tuttiV.length)}`)}
+      ${tile("GG/NG", `${conta("gg")}/${v.length}`, `Stagione: ${tot("gg")}/${tuttiV.length} · ${pct(tot("gg") / tuttiV.length)}`)}
+    </div>` : ""}
+    ${lista.some((s) => s.pochiDati) ? `<p class="muted cl-piccolo">Nelle prime giornate le stime si basano su poche partite e sono meno affidabili.</p>` : ""}
+    <div class="cl-lista">${righe}</div>`;
+  $("sel-giornata").addEventListener("change", (e) => { location.hash = "giornate/" + e.target.value; });
 }
 
 /* ---------------- Dettaglio previsione ---------------- */
@@ -439,12 +518,13 @@ function renderLeghe() {
 
 function render() {
   const [sez, arg] = (location.hash.slice(1) || "campionato").split("/");
-  const sezione = ["campionato", "prossime", "confronto", "partita", "squadra"].includes(sez) ? sez : "campionato";
+  const sezione = ["campionato", "prossime", "giornate", "confronto", "partita", "squadra"].includes(sez) ? sez : "campionato";
   document.querySelectorAll(".cl-sez").forEach((s) => { s.hidden = s.id !== "sez-" + sezione; });
   const scheda = sezione === "partita" ? "prossime" : sezione === "squadra" ? "campionato" : sezione;
   document.querySelectorAll("#schede a").forEach((a) => a.classList.toggle("active", a.dataset.s === scheda));
   if (sezione === "campionato") renderCampionato();
   else if (sezione === "prossime") renderProssime();
+  else if (sezione === "giornate") renderGiornate(arg);
   else if (sezione === "confronto") renderConfronto();
   else if (sezione === "partita") renderPartita(arg);
   else if (sezione === "squadra") renderSquadra(decodeURIComponent(arg || ""));

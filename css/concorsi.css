@@ -1,0 +1,22 @@
+/* Concorsi a premi: si appoggia a .tile.offerta di style.css */
+.dati { margin: 18px 0 4px; }
+.dati summary { font-family: var(--serif); font-size: 1.35rem; font-weight: 600; cursor: pointer; }
+.dati summary:focus-visible, .dato:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.dati .dati-nota { margin: 8px 0 12px; }
+.dati .error:empty { display: none; }
+.dati-lista { border-top: 1px solid var(--line); margin-bottom: 14px; }
+button.dato { display: grid; grid-template-columns: 120px 1fr auto; gap: 12px; align-items: center; width: 100%; min-height: 46px; padding: 10px 4px; border-radius: 0; border-bottom: 1px solid var(--line); background: transparent; color: var(--text); font-size: 0.95rem; font-weight: 400; text-align: left; }
+button.dato:hover { background: #faf5ee; }
+.dato .etichetta { color: var(--muted); font-size: 0.85rem; }
+.dato .valore { overflow-wrap: anywhere; }
+.dato .copia { color: var(--accent); font-size: 0.85rem; font-weight: 500; }
+@media (max-width: 520px) { button.dato { grid-template-columns: 88px 1fr auto; } }
+
+.concorso .frequenza { background: #f6ead0; color: #8a6420; }
+.concorso.fatto { opacity: .75; }
+.concorso .link-regole { color: var(--accent); }
+.concorso .azioni { display: flex; flex-wrap: wrap; gap: 8px; }
+.concorso .azioni > * { display: flex; align-items: center; justify-content: center; flex: 1 1 120px; padding: 10px 12px; border-radius: 10px; font-size: 0.9rem; font-weight: 600; text-align: center; text-decoration: none; }
+.concorso .vai { background: var(--accent); color: #fff; }
+.concorso .vai:hover { background: var(--accent-dark); }
+.concorso .segna[aria-pressed="true"] { background: #e3eadb; color: #4f6b3a; border-color: #cfdac2; }

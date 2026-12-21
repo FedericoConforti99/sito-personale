@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Concorsi a premi</title>
+  <link rel="stylesheet" href="css/style.css?v=6">
+  <link rel="stylesheet" href="css/concorsi.css?v=1">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/config.js"></script>
+</head>
+<body style="visibility:hidden">
+  <header class="top">
+    <a class="back" href="home.html">← Home</a>
+    <a class="avatar" href="profilo.html" aria-label="Il mio profilo"></a>
+  </header>
+
+  <main>
+    <h2>Concorsi a premi</h2>
+    <p class="muted">Concorsi ancora aperti, dal più vicino alla scadenza. Quelli scaduti spariscono da soli.</p>
+
+    <details class="tile dati" id="dati">
+      <summary>I miei dati</summary>
+      <p class="muted dati-nota">Li vedi solo tu. Tocca una riga per copiarla e incollarla nel modulo del concorso.</p>
+      <p class="error" id="dati-errore" role="alert"></p>
+      <div id="dati-vista"></div>
+      <form id="dati-form" hidden>
+        <div class="row2">
+          <div><label for="f-nome">Nome</label><input id="f-nome" name="nome" autocomplete="given-name"></div>
+          <div><label for="f-cognome">Cognome</label><input id="f-cognome" name="cognome" autocomplete="family-name"></div>
+        </div>
+        <div class="row2">
+          <div><label for="f-email">Email</label><input id="f-email" name="email" type="email" autocomplete="email"></div>
+          <div><label for="f-telefono">Telefono</label><input id="f-telefono" name="telefono" type="tel" autocomplete="tel"></div>
+        </div>
+        <label for="f-indirizzo">Indirizzo e numero civico</label>
+        <input id="f-indirizzo" name="indirizzo" autocomplete="street-address">
+        <div class="row2">
+          <div><label for="f-cap">CAP</label><input id="f-cap" name="cap" inputmode="numeric" maxlength="5" pattern="[0-9]{5}" title="5 cifre" autocomplete="postal-code"></div>
+          <div><label for="f-citta">Città</label><input id="f-citta" name="citta" autocomplete="address-level2"></div>
+        </div>
+        <div class="row2">
+          <div><label for="f-provincia">Provincia</label><input id="f-provincia" name="provincia" autocomplete="address-level1"></div>
+          <div><label for="f-data_nascita">Data di nascita</label><input id="f-data_nascita" name="data_nascita" type="date" autocomplete="bday"></div>
+        </div>
+        <div class="actions">
+          <button type="button" class="ghost" id="dati-annulla">Annulla</button>
+          <button type="submit" id="dati-salva">Salva</button>
+        </div>
+      </form>
+    </details>
+
+    <div class="filters" id="filtro" role="group" aria-label="Filtra i concorsi">
+      <button type="button" class="chip active" data-f="da_fare" aria-pressed="true">Da fare</button>
+      <button type="button" class="chip" data-f="partecipati" aria-pressed="false">Partecipati</button>
+      <button type="button" class="chip" data-f="tutti" aria-pressed="false">Tutti</button>
+    </div>
+
+    <p class="error" id="load-error" role="alert"></p>
+    <div id="lista" class="lista-offerte" aria-live="polite">
+      <p class="muted">Caricamento dei concorsi…</p>
+    </div>
+  </main>
+
+  <script src="js/auth.js?v=2"></script>
+  <script src="js/concorsi.js?v=1"></script>
+</body>
+</html>

@@ -281,5 +281,77 @@
     };
   }
 
-  global.CalcioModello = { stima, prevedi, implicite, impliciteOU, classifica, statLega, verifica };
+  /* ---------- Partite incerte e giocate alternative ---------- */
+
+  // Una partita è "incerta" quando la favorita del modello ha meno del 45%,
+  // oppure gioca fuori casa con meno del 55%: su questa stagione di Serie A
+  // in questi casi l'esito 1X2 è stato indovinato meno di una volta su due.
+  function favorita(pr) {
+    const pm = [pr.uno, pr.x, pr.due];
+    let f = pm.indexOf(Math.max(...pm));
+    if (f === 1) f = pr.uno >= pr.due ? 0 : 2;
+    return { lato: f, p: pm[f] };
+  }
+  function incerta(pr) {
+    const f = favorita(pr);
+    return f.p < 0.45 || (f.lato === 2 && f.p < 0.55);
+  }
+
+  // Giocate alternative: probabilità del modello e come si verifica il risultato
+  function mercati(pr, casa, ospite) {
+    const f = favorita(pr).lato;
+    const sfav = f === 0 ? ospite : casa;
+    return [
+      { chiave: "dc", nome: f === 0 ? `1X (${casa} non perde)` : `X2 (${ospite} non perde)`, p: f === 0 ? pr.unoX : pr.xDue,
+        esito: (gc, go) => (f === 0 ? gc >= go : go >= gc) },
+      { chiave: "over15", nome: "Over 1,5", p: pr.over[1.5], esito: (gc, go) => gc + go >= 2 },
+      { chiave: "under35", nome: "Under 3,5", p: pr.under[3.5], esito: (gc, go) => gc + go <= 3 },
+      { chiave: "segnaSfav", nome: `Segna ${sfav}`, p: f === 0 ? pr.segnaOspite : pr.segnaCasa, esito: (gc, go) => (f === 0 ? go > 0 : gc > 0) },
+      { chiave: "gg", nome: "Gol di entrambe (GG)", p: pr.gg, esito: (gc, go) => gc > 0 && go > 0 },
+      { chiave: "ng", nome: "Almeno una non segna (NG)", p: 1 - pr.gg, esito: (gc, go) => gc === 0 || go === 0 },
+      { chiave: "over25", nome: "Over 2,5", p: pr.over[2.5], esito: (gc, go) => gc + go >= 3 },
+      { chiave: "under25", nome: "Under 2,5", p: pr.under[2.5], esito: (gc, go) => gc + go <= 2 },
+    ];
+  }
+
+  // Quante volte ogni giocata si è verificata nelle partite incerte già giocate,
+  // usando per ciascuna solo le informazioni disponibili prima di quel giorno.
+  function storicoIncerte(partite, minimoPartite) {
+    const gioc = partite.filter((p) => p.giocata).sort((a, b) => (a.data < b.data ? -1 : 1));
+    const out = { partite: 0, esitoIndovinato: 0, mercati: {} };
+    [...new Set(gioc.map((p) => p.data))].forEach((giorno) => {
+      const prima = gioc.filter((p) => p.data < giorno);
+      if (prima.length < (minimoPartite || 40)) return;
+      const mod = stima(prima, giorno);
+      gioc.filter((p) => p.data === giorno).forEach((p) => {
+        const pr = prevedi(mod, p.casa, p.ospite);
+        if (!incerta(pr)) return;
+        out.partite++;
+        const f = favorita(pr).lato;
+        if ((f === 0 && p.gol_casa > p.gol_ospite) || (f === 2 && p.gol_ospite > p.gol_casa)) out.esitoIndovinato++;
+        mercati(pr, p.casa, p.ospite).forEach((m) => {
+          const s = out.mercati[m.chiave] || (out.mercati[m.chiave] = { ok: 0, n: 0, pSomma: 0 });
+          s.n++; s.pSomma += m.p;
+          if (m.esito(p.gol_casa, p.gol_ospite)) s.ok++;
+        });
+      });
+    });
+    return out;
+  }
+
+  // Le alternative consigliate per una partita incerta: probabili secondo il modello
+  // (almeno il 60%) e che nelle partite incerte di questo campionato hanno funzionato
+  // almeno quanto il modello si aspettava. Ordinate per probabilità, al massimo 3.
+  function alternative(pr, casa, ospite, storico) {
+    return mercati(pr, casa, ospite)
+      .map((m) => {
+        const s = storico && storico.mercati[m.chiave];
+        return { ...m, storico: s && s.n ? { ok: s.ok, n: s.n, freq: s.ok / s.n, attesa: s.pSomma / s.n } : null };
+      })
+      .filter((m) => m.p >= 0.6 && (!m.storico || m.storico.n < 10 || m.storico.freq >= m.storico.attesa - 0.05))
+      .sort((a, b) => b.p - a.p)
+      .slice(0, 3);
+  }
+
+  global.CalcioModello = { stima, prevedi, implicite, impliciteOU, classifica, statLega, verifica, incerta, favorita, mercati, storicoIncerte, alternative };
 })(typeof window !== "undefined" ? window : globalThis);

@@ -23,6 +23,7 @@ let utente = null;
 let tutte = [];            // tutte le righe della stagione
 let lega = localStorage.getItem("calcio.lega") || "I1";
 const cacheModelli = {};   // lega -> modello stimato
+const cacheStorico = {};   // lega -> come sono andate le alternative nelle partite incerte
 
 function stagioneCorrente(d = new Date()) {
   const y = d.getUTCFullYear() % 100;
@@ -40,6 +41,10 @@ const partiteLega = (l = lega) => tutte.filter((p) => p.lega === l);
 function modello(l = lega) {
   if (!cacheModelli[l]) cacheModelli[l] = M.stima(partiteLega(l), oggi());
   return cacheModelli[l];
+}
+function storico(l = lega) {
+  if (!cacheStorico[l]) cacheStorico[l] = M.storicoIncerte(partiteLega(l), 40);
+  return cacheStorico[l];
 }
 function nomeLega(id) { return (LEGHE.find((x) => x.id === id) || {}).nome || id; }
 
@@ -59,6 +64,7 @@ async function leggiTabella() {
     quota_1: r.quota_1 && Number(r.quota_1), quota_x: r.quota_x && Number(r.quota_x), quota_2: r.quota_2 && Number(r.quota_2),
     quota_over25: r.quota_over25 && Number(r.quota_over25), quota_under25: r.quota_under25 && Number(r.quota_under25) }));
   Object.keys(cacheModelli).forEach((k) => delete cacheModelli[k]);
+  Object.keys(cacheStorico).forEach((k) => delete cacheStorico[k]);
 }
 
 function ultimoAggiornamento() {
@@ -207,6 +213,7 @@ function prossime(l = lega) {
 function renderProssime() {
   const lista = prossime();
   const mod = modello();
+  const st = storico();
   if (!lista.length) {
     $("sez-prossime").innerHTML = `<p class="muted">Nessuna partita in calendario nei dati per ora: il calendario arriva pochi giorni prima di ogni giornata. Intanto puoi usare il <a href="#confronto">confronto libero</a>.</p>`;
     return;
@@ -217,14 +224,19 @@ function renderProssime() {
     const esiti = [["1", pr.uno], ["X", pr.x], ["2", pr.due]].sort((a, b) => b[1] - a[1]);
     const intesta = p.data !== giorno ? `<h4 class="cl-giorno">${esc(dataBreve(p.data))}${p.data < oggi() ? ` <small>risultato in arrivo</small>` : ""}</h4>` : "";
     giorno = p.data;
-    return `${intesta}<a class="cl-riga" href="#partita/${p.id}">
+    const inc = M.incerta(pr);
+    const alt = inc ? M.alternative(pr, p.casa, p.ospite, st) : [];
+    return `${intesta}<a class="cl-riga${inc ? " incerta" : ""}" href="#partita/${p.id}">
       <span class="cl-ora">${esc(p.ora || "")}</span>
-      <span class="cl-match"><b>${esc(p.casa)}</b> – <b>${esc(p.ospite)}</b>
-        <small>Più probabile: ${esiti[0][0]} (${pct(esiti[0][1])}) · ${pr.esatti[0].casa}-${pr.esatti[0].ospite} · Over 2,5 ${pct(pr.over[2.5])} · Gol entrambe ${pct(pr.gg)}</small></span>
+      <span class="cl-match"><b>${esc(p.casa)}</b> – <b>${esc(p.ospite)}</b>${inc ? ` <i class="cl-badge-incerta">Incerta</i>` : ""}
+        <small>Più probabile: ${esiti[0][0]} (${pct(esiti[0][1])}) · ${pr.esatti[0].casa}-${pr.esatti[0].ospite} · Over 2,5 ${pct(pr.over[2.5])} · Gol entrambe ${pct(pr.gg)}</small>
+        ${alt.length ? `<small class="cl-alt-riga">Alternative: ${alt.map((a) => `${esc(a.nome)} ${pct(a.p)}`).join(" · ")}</small>` : ""}</span>
       <span class="cl-mini">${barra1x2(pr.uno, pr.x, pr.due, p.casa, p.ospite)}</span>
     </a>`;
   }).join("");
-  $("sez-prossime").innerHTML = `<div class="cl-lista">${righe}</div>`;
+  const nInc = lista.filter((p) => M.incerta(M.prevedi(mod, p.casa, p.ospite))).length;
+  $("sez-prossime").innerHTML = (nInc ? `<p class="muted cl-piccolo">${nInc === 1 ? "Una partita è segnata come incerta" : nInc + " partite sono segnate come incerte"}: l'esito 1X2 è difficile da prevedere, quindi trovi delle giocate alternative più probabili.</p>` : "")
+    + `<div class="cl-lista">${righe}</div>`;
 }
 
 /* ---------------- Dettaglio previsione ---------------- */
@@ -255,6 +267,7 @@ function htmlPrevisione(casa, ospite, partita) {
       <p class="cl-attesi">Gol attesi <b>${dec(pr.golCasa)}</b> – <b>${dec(pr.golOspite)}</b></p>
     </div>
     ${barra1x2(pr.uno, pr.x, pr.due, casa, ospite)}
+    ${boxIncerta(pr, casa, ospite)}
 
     <div class="cl-due-col">
       <div>
@@ -320,6 +333,25 @@ function htmlPrevisione(casa, ospite, partita) {
       <div class="cl-lista">${precedenti.map((p) => `<div class="cl-riga statica"><span class="cl-ora">${esc(dataBreve(p.data))}</span><span class="cl-match">${esc(p.casa)} <b>${p.gol_casa}-${p.gol_ospite}</b> ${esc(p.ospite)}${p.xg_casa !== null ? `<small>xG ${dec(p.xg_casa)} – ${dec(p.xg_ospite)}</small>` : ""}</span></div>`).join("")}</div>` : ""}
     ${partita && partita.arbitro ? `<p class="muted cl-piccolo">Arbitro: ${esc(partita.arbitro)}</p>` : ""}
   `;
+}
+
+function boxIncerta(pr, casa, ospite) {
+  if (!M.incerta(pr)) return "";
+  const st = storico();
+  const alt = M.alternative(pr, casa, ospite, st);
+  const f = M.favorita(pr);
+  const intro = `La favorita${f.lato === 2 ? ", che gioca fuori casa," : ""} ha solo il ${pct(f.p)}: l'esito 1X2 è poco affidabile.`
+    + (st.partite ? ` Nelle ${st.partite} partite incerte di ${esc(nomeLega(lega))} finora il modello ha indovinato la vincente ${st.esitoIndovinato} volte (${pct(st.esitoIndovinato / st.partite)}).` : "");
+  return `<div class="cl-incerta">
+    <h3>Partita incerta: alternative</h3>
+    <p>${intro}</p>
+    ${alt.length ? `<div class="table-wrap"><table class="cl-tab">
+      <thead><tr><th>Giocata</th><th class="n">Modello</th><th class="n" title="La quota che corrisponde alla probabilità del modello: conviene solo se il bookmaker paga di più">Quota equa</th><th class="n" title="Quante volte si è verificata nelle partite incerte già giocate di questo campionato">Finora nelle incerte</th></tr></thead>
+      <tbody>${alt.map((a) => `<tr><td>${esc(a.nome)}</td><td class="n"><b>${pct(a.p)}</b></td><td class="n muted">${dec(1 / a.p)}</td><td class="n">${a.storico ? `${a.storico.ok}/${a.storico.n} · ${pct(a.storico.freq)}` : "–"}</td></tr>`).join("")}</tbody>
+    </table></div>
+    <p class="muted cl-piccolo">Sono le giocate con almeno il 60% secondo il modello che, nelle partite incerte già giocate, si sono verificate almeno quanto previsto. Hanno quote basse: convengono solo se il bookmaker paga più della quota equa.</p>`
+    : `<p class="muted">Nessuna alternativa supera il 60% di probabilità: meglio lasciar perdere questa partita.</p>`}
+  </div>`;
 }
 
 function renderPartita(id) {

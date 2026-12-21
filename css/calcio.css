@@ -106,3 +106,11 @@ a.cl-riga:hover { background: #faf5ee; }
   .cl-tab td, .cl-tab th { padding: 8px 8px; }
   .cl-tab th { font-size: 0.7rem; letter-spacing: .02em; }
 }
+
+/* partite incerte */
+.cl-badge-incerta { font-style: normal; font-size: 0.7rem; font-weight: 600; color: #8a6420; background: #f6ead0; border-radius: 999px; padding: 1px 8px; margin-left: 6px; vertical-align: 2px; }
+.cl-match small.cl-alt-riga { color: #6e5333; }
+.cl-incerta { margin-top: 18px; background: #f8f0e0; border-radius: var(--radius); padding: 14px 16px; }
+.cl-incerta h3 { margin: 0 0 6px; font-size: 1.3rem; }
+.cl-incerta > p { margin: 0 0 10px; font-size: 0.92rem; line-height: 1.5; }
+.cl-incerta .table-wrap { box-shadow: none; }

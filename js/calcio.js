@@ -322,12 +322,13 @@ function renderGiornate(arg) {
 
 function leggiSoglie() {
   const d = JSON.parse(localStorage.getItem("calcio.soglie") || "null") || { s1: 60, s2: 75 };
+  if (d.s1t === undefined || d.s1t === null || d.s1t === "") d.s1t = d.s1;
   return d;
 }
 
 function regolaPersonale() {
-  const { s1, s2 } = leggiSoglie();
-  return M.regolaSoglie(s1 / 100, s2 === "" || s2 === null ? null : s2 / 100);
+  const { s1, s2, s1t } = leggiSoglie();
+  return M.regolaSoglie(s1 / 100, s2 === "" || s2 === null ? null : s2 / 100, s1t / 100);
 }
 
 function segnoRend(r) {
@@ -340,7 +341,9 @@ function renderStrategie(arg) {
   const storicoP = passate();
   if (!storicoP.some((s) => s.pr)) { $("sez-strategie").innerHTML = `<p class="muted">Servono più partite giocate.</p>`; return; }
   const soglie = leggiSoglie();
-  const pers = { id: "tua", nome: `La tua: esito sopra il ${soglie.s1}%${soglie.s2 !== "" && soglie.s2 !== null ? `, altrimenti un'altra giocata sopra il ${soglie.s2}%` : ", altrimenti niente"}`, regola: regolaPersonale() };
+  const alt = soglie.s2 === "" || soglie.s2 === null ? ", altrimenti niente" : Number(soglie.s2) === 0 ? ", altrimenti la giocata più probabile" : `, altrimenti un'altra giocata sopra il ${soglie.s2}%`;
+  const esitoTxt = Number(soglie.s1t) === Number(soglie.s1) ? `esito sopra il ${soglie.s1}%` : `vittoria in casa sopra il ${soglie.s1}% o fuori sopra il ${soglie.s1t}%`;
+  const pers = { id: "tua", nome: `La tua: ${esitoTxt}${alt}`, regola: regolaPersonale() };
   const tutte_ = [pers, ...M.STRATEGIE];
   const scelta = tutte_.find((x) => x.id === arg) || pers;
   const risultati = tutte_.map((st) => ({ st, v: M.valutaStrategia(storicoP, st.regola) }));
@@ -385,11 +388,12 @@ function renderStrategie(arg) {
     <form class="cl-tua" id="form-soglie">
       <h3>La tua strategia</h3>
       <div class="cl-soglie">
-        <label>Gioca l'esito 1X2 se supera<span><input type="number" id="s1" min="34" max="95" step="1" value="${esc(soglie.s1)}"> %</span></label>
-        <label>Altrimenti un'altra giocata se supera<span><input type="number" id="s2" min="50" max="99" step="1" value="${esc(soglie.s2 ?? "")}" placeholder="niente"> %</span></label>
+        <label>Gioca la vittoria in casa se supera<span><input type="number" id="s1" min="34" max="95" step="1" value="${esc(soglie.s1)}"> %</span></label>
+        <label>Gioca la vittoria fuori se supera<span><input type="number" id="s1t" min="34" max="95" step="1" value="${esc(soglie.s1t)}"> %</span></label>
+        <label>Altrimenti un'altra giocata se supera<span><input type="number" id="s2" min="0" max="99" step="1" value="${esc(soglie.s2 ?? "")}" placeholder="niente"> %</span></label>
         <button type="submit" class="primary-sm">Calcola</button>
       </div>
-      <p class="muted cl-piccolo">Le altre giocate sono doppia chance (1X, X2, 12), Over/Under 1,5, 2,5 e 3,5, GG/NG e "segna la squadra". Lascia vuoto il secondo campo per saltare le partite sotto la prima soglia.</p>
+      <p class="muted cl-piccolo">Le altre giocate sono doppia chance (1X, X2, 12), Over/Under 1,5, 2,5 e 3,5, GG/NG e "segna la squadra". Nell'ultimo campo metti 0 per prendere sempre la giocata più probabile, oppure lascialo vuoto per saltare la partita.</p>
     </form>
 
     <h3 class="cl-titolo">Confronto tra strategie</h3>
@@ -411,9 +415,11 @@ function renderStrategie(arg) {
   $("form-soglie").addEventListener("submit", (e) => {
     e.preventDefault();
     const a = Math.min(95, Math.max(34, parseInt($("s1").value, 10) || 60));
+    const t = Math.min(95, Math.max(34, parseInt($("s1t").value, 10) || a));
     const bRaw = $("s2").value.trim();
-    const b = bRaw === "" ? "" : Math.min(99, Math.max(50, parseInt(bRaw, 10) || 75));
-    localStorage.setItem("calcio.soglie", JSON.stringify({ s1: a, s2: b }));
+    const bNum = parseInt(bRaw, 10);
+    const b = bRaw === "" || isNaN(bNum) ? "" : Math.min(99, Math.max(0, bNum));
+    localStorage.setItem("calcio.soglie", JSON.stringify({ s1: a, s1t: t, s2: b }));
     if (location.hash === "#strategie/tua") renderStrategie("tua"); else location.hash = "strategie/tua";
   });
 }

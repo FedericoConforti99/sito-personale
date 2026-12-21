@@ -406,10 +406,12 @@
   // Strategie pronte. Ognuna, data la lista di giocate di una partita, ne sceglie una o nessuna.
   // regola "soglie": esito 1X2 più probabile se ≥ s1, altrimenti la giocata più probabile
   // tra le altre se ≥ s2, altrimenti niente.
-  function regolaSoglie(s1, s2) {
+  // s1t (facoltativa): soglia diversa quando la favorita gioca fuori casa.
+  function regolaSoglie(s1, s2, s1t) {
     return (gs) => {
       const e = migliore(gs.filter((g) => g.gruppo === "esito"));
-      if (e.p >= s1) return e;
+      const soglia = e.chiave === "2" && s1t !== null && s1t !== undefined ? s1t : s1;
+      if (e.p >= soglia) return e;
       if (s2 === null || s2 === undefined) return null;
       const a = migliore(gs.filter((g) => g.gruppo !== "esito"));
       return a && a.p >= s2 ? a : null;
@@ -420,6 +422,7 @@
     { id: "e60", nome: "Solo esiti 1X2 sopra il 60%", regola: regolaSoglie(0.6, null) },
     { id: "e60a75", nome: "Esito sopra il 60%, altrimenti un'altra giocata sopra il 75%", regola: regolaSoglie(0.6, 0.75) },
     { id: "e50a70", nome: "Esito sopra il 50%, altrimenti un'altra giocata sopra il 70%", regola: regolaSoglie(0.5, 0.7) },
+    { id: "c55t70", nome: "Vittoria in casa sopra il 55% o fuori sopra il 70%, altrimenti la giocata più probabile", regola: regolaSoglie(0.55, 0, 0.7) },
     { id: "max", nome: "La giocata più probabile in assoluto", regola: (gs) => migliore(gs) },
     { id: "dc", nome: "Sempre la doppia chance della favorita", regola: (gs) => { const e = migliore(gs.filter((g) => g.gruppo === "esito")); return gs.find((g) => g.chiave === (e.chiave === "2" ? "X2" : "1X")); } },
     { id: "o15", nome: "Sempre Over 1,5", regola: (gs) => gs.find((g) => g.chiave === "O15") },

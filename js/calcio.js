@@ -149,36 +149,17 @@ function boxProva() {
   const profitto = chiusi.reduce((s, c) => s + (c.ok ? c.r.quota - 1 : -1), 0);
   // come sarebbe andata nella stagione fino a oggi (tutti e 5 i campionati, previsioni "di allora")
   let simN = 0, simW = 0, simP = 0;
-  const perG = {};
   LEGHE.forEach((l) => {
     const v = M.valutaStrategia(passate(l.id), st.regola);
     simN += v.giocate; simW += v.vinte; simP += v.profitto;
-    v.scelte.forEach((c) => { if (c.g) (perG[c.s.giornata] = perG[c.s.giornata] || []).push({ ...c, lega: l.id }); });
   });
-  let cumulato = 0;
-  const righeG = Object.keys(perG).map(Number).sort((a, b) => a - b).map((g) => {
-    const cs = perG[g];
-    const prese_ = cs.filter((c) => c.ok).length;
-    const guad = cs.reduce((s, c) => s + (c.ok ? c.g.quota - 1 : -1), 0);
-    cumulato += guad;
-    return { g, cs, prese_, guad, cum: cumulato };
-  });
-  const passateHtml = righeG.length ? `
-    <h4 class="cl-sotto">Le giornate passate, simulate (1 € a giocata)</h4>
-    <div class="table-wrap"><table class="cl-tab">
-      <thead><tr><th>Giornata</th><th class="n">Giocate</th><th class="n">Prese</th><th class="n">Guadagno</th><th class="n">Totale</th></tr></thead>
-      <tbody>${righeG.map((r) => `<tr><td>${r.g}</td><td class="n">${r.cs.length}</td><td class="n">${r.prese_}</td><td class="n ${r.guad >= 0 ? "pos" : "neg"}">${euro(r.guad)}</td><td class="n"><b>${euro(r.cum)}</b></td></tr>`).join("")}</tbody>
-    </table></div>
-    ${righeG.slice().reverse().map((r) => `<details class="cl-strat-g"><summary><b>Giornata ${r.g}</b><span>${r.prese_}/${r.cs.length} prese · ${euro(r.guad)}</span></summary>
-      <div class="cl-lista">${r.cs.map((c) => { const p = c.s.partita; return `<div class="cl-riga statica"><span class="cl-ora">${esc(dataBreve(p.data))}</span>
-        <span class="cl-match">${esc(p.casa)} <b class="cl-ris">${p.gol_casa}-${p.gol_ospite}</b> ${esc(p.ospite)}<small>${esc(nomeLega(c.lega))} · Under 2,5 · modello ${pct(c.g.p)} · quota ${dec(c.g.quota)}</small></span>
-        <i class="cl-esito ${c.ok ? "si" : "no"}">${c.ok ? `✓ ${euro(c.g.quota - 1)}` : "✗ −1,00 €"}</i></div>`; }).join("")}</div></details>`).join("")}` : "";
+
   const riga = (x) => `<div class="cl-riga statica"><span class="cl-ora">${esc(dataBreve(x.r.data))}</span>
     <span class="cl-match">${esc(x.r.casa)} ${x.p ? `<b class="cl-ris">${x.p.gol_casa}-${x.p.gol_ospite}</b>` : "–"} ${esc(x.r.ospite)}
     <small>${esc(nomeLega(x.r.lega))} · Under 2,5 · modello ${pct(x.r.p)} · quota ${dec(x.r.quota)}</small></span>
     ${x.p ? `<i class="cl-esito ${x.ok ? "si" : "no"}">${x.ok ? "✓ presa" : "✗ persa"}</i>` : `<i class="cl-esito attesa">in attesa</i>`}</div>`;
   return `<div class="cl-prova">
-    <h3>Strategia in prova: Under 2,5 di valore</h3>
+    <h3><i class="cl-badge-migliore">★ Migliore</i> Under 2,5 di valore <small>· in prova</small></h3>
     <p>Gioca Under 2,5 quando la quota è al massimo 3 e paga almeno il 5% in più della quota equa del modello. Vale per tutti e 5 i campionati. Le giocate si bloccano, con la quota di quel momento, ogni volta che apri questa pagina prima della partita.</p>
     <div class="cl-tiles">
       ${tile("Da oggi: prese", chiusi.length ? `${prese}/${chiusi.length}` : "–", chiusi.length ? pct(prese / chiusi.length) : `registrazione dal ${esc(dataBreve(PROVA.dal))}`)}
@@ -187,8 +168,8 @@ function boxProva() {
       ${tile("Stagione simulata", simN ? segnoRend(simP / simN) : "–", `${simW}/${simN} prese, calcolate dopo`)}
     </div>
     ${chiusi.length || attesa.length ? `<div class="cl-lista">${[...attesa, ...chiusi.reverse()].map(riga).join("")}</div>` : `<p class="muted cl-piccolo">Ancora nessuna giocata registrata: compaiono quando il calendario delle prossime partite è disponibile e una partita rispetta la regola.</p>`}
-    ${passateHtml}
-    <p class="muted cl-piccolo">Le giornate passate sono calcolate dopo, con le previsioni che il modello avrebbe fatto quel giorno e la quota media dei bookmaker: servono a capire l'andamento, ma conta soprattutto il riquadro "Da oggi": sono partite nuove, mai usate per scegliere la regola. Se dopo un centinaio di giocate il rendimento resta positivo, il vantaggio è probabilmente reale.</p>
+    <p class="cl-piccolo"><a href="#strategie/under">Vedi i risultati giornata per giornata di ${esc(nomeLega(lega))}</a> (anche nella tabella sotto, come le altre strategie).</p>
+    <p class="muted cl-piccolo">La stagione simulata è calcolata dopo, con le previsioni che il modello avrebbe fatto quel giorno: conta soprattutto il riquadro "Da oggi": sono partite nuove, mai usate per scegliere la regola. Se dopo un centinaio di giocate il rendimento resta positivo, il vantaggio è probabilmente reale.</p>
   </div>`;
 }
 
@@ -440,7 +421,7 @@ function renderStrategie(arg) {
   const vSc = risultati.find((r) => r.st === scelta).v;
 
   const tab = risultati.map(({ st, v }) => `<tr class="${st === scelta ? "sel" : ""}">
-    <td><a href="#strategie/${st.id}">${esc(st.nome)}</a></td>
+    <td>${st.migliore ? `<i class="cl-badge-migliore">★ Migliore</i> ` : ""}<a href="#strategie/${st.id}">${esc(st.nome)}</a></td>
     <td class="n">${v.giocate}</td><td class="n"><b>${v.vinte}</b></td><td class="n">${v.giocate ? pct(v.vinte / v.giocate) : "–"}</td>
     <td class="n muted att">${v.giocate ? dec(v.attese, 0) : "–"}</td>
     <td class="n">${v.conQuota ? segnoRend(v.rendimento) + (v.tuttoConQuota ? "" : ` <small class="muted">(${v.conQuota})</small>`) : "–"}</td></tr>`).join("");
@@ -494,7 +475,7 @@ function renderStrategie(arg) {
       <tbody>${tab}</tbody></table></div>
     <p class="muted cl-piccolo">"Attese" è quante giocate avrebbe dovuto prendere secondo il modello: se le prese sono vicine, le probabilità sono ben tarate. Il rendimento usa la quota media dei bookmaker ed è calcolato solo sulle giocate 1X2 e Over/Under 2,5 (tra parentesi quante sono, se non tutte). Con poche partite può dipendere molto dal caso.</p>
 
-    <h3 class="cl-titolo">${esc(scelta.nome)}</h3>
+    <h3 class="cl-titolo">${scelta.migliore ? `<i class="cl-badge-migliore">★ Migliore</i> ` : ""}${esc(scelta.nome)}</h3>
     <div class="cl-tiles">
       ${tile("Prese", `${vSc.vinte}/${vSc.giocate}`, vSc.giocate ? pct(vSc.vinte / vSc.giocate) : "")}
       ${tile("Saltate", vSc.saltate)}

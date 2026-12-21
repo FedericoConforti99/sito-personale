@@ -12,6 +12,8 @@ const LEGHE = [
   { id: "F1", nome: "Ligue 1" },
 ];
 const AGGIORNA_DOPO_ORE = 12;
+const PROVA = { id: "under", dal: "2026-12-21" };  // strategia in prova e da quando si registra
+let giocateProva = [];
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -95,6 +97,7 @@ async function aggiornaDati() {
       if (e2) throw e2;
     }
     await leggiTabella();
+    try { await registraProva(); } catch (e) { /* la prova non blocca l'aggiornamento */ }
     if (data.errori && data.errori.length) $("errore").textContent = "Alcuni file non sono arrivati: " + data.errori.join("; ");
   } catch (e) {
     $("errore").textContent = "Aggiornamento non riuscito: " + (e.message || e);
@@ -102,6 +105,70 @@ async function aggiornaDati() {
     bottone.disabled = false;
     mostraStato();
   }
+}
+
+// Strategia in prova: blocca le giocate delle partite non ancora iniziate, con
+// probabilità e quota di adesso. Le righe già salvate non cambiano più.
+function oraInglese() {
+  return new Date().toLocaleTimeString("en-GB", { timeZone: "Europe/London", hour: "2-digit", minute: "2-digit" });
+}
+async function registraProva() {
+  const st = M.STRATEGIE.find((x) => x.id === PROVA.id);
+  const oggiS = oggi(), ora = oraInglese();
+  const righe = [];
+  LEGHE.forEach((l) => {
+    if (!partiteLega(l.id).some((p) => p.giocata)) return;
+    const mod = modello(l.id);
+    partiteLega(l.id).forEach((p) => {
+      if (p.giocata || p.data < PROVA.dal || p.data < oggiS) return;
+      if (p.data === oggiS && p.ora && p.ora <= ora) return; // già iniziata (orari inglesi)
+      const pr = M.prevedi(mod, p.casa, p.ospite);
+      const g = st.regola(M.giocate(pr, p), { pr, partita: p });
+      if (g) righe.push({ strategia: st.id, lega: l.id, data: p.data, casa: p.casa, ospite: p.ospite,
+        giocata: g.chiave, nome: g.nome, p: Math.round(g.p * 10000) / 10000, quota: g.quota, user_id: utente.id });
+    });
+  });
+  if (righe.length) {
+    await db.from("calcio_prova").upsert(righe, { onConflict: "user_id,strategia,lega,data,casa,ospite", ignoreDuplicates: true });
+  }
+  const { data } = await db.from("calcio_prova").select("*").eq("strategia", PROVA.id).order("data");
+  giocateProva = (data || []).map((r) => ({ ...r, p: Number(r.p), quota: Number(r.quota) }));
+}
+
+function boxProva() {
+  const st = M.STRATEGIE.find((x) => x.id === PROVA.id);
+  const chiusi = [], attesa = [];
+  giocateProva.forEach((r) => {
+    const p = tutte.find((x) => x.lega === r.lega && x.data === r.data && x.casa === r.casa && x.ospite === r.ospite);
+    if (p && p.giocata) {
+      const g = M.giocate({ uno: 0, x: 0, due: 0, unoX: 0, xDue: 0, unoDue: 0, over: {}, under: {}, gg: 0, segnaCasa: 0, segnaOspite: 0 }, p).find((x) => x.chiave === r.giocata);
+      chiusi.push({ r, p, ok: g.esito(p.gol_casa, p.gol_ospite) });
+    } else attesa.push({ r });
+  });
+  const prese = chiusi.filter((c) => c.ok).length;
+  const profitto = chiusi.reduce((s, c) => s + (c.ok ? c.r.quota - 1 : -1), 0);
+  // come sarebbe andata nella stagione fino a oggi (tutti e 5 i campionati, previsioni "di allora")
+  let simN = 0, simW = 0, simP = 0;
+  LEGHE.forEach((l) => {
+    const v = M.valutaStrategia(passate(l.id), st.regola);
+    simN += v.giocate; simW += v.vinte; simP += v.profitto;
+  });
+  const riga = (x) => `<div class="cl-riga statica"><span class="cl-ora">${esc(dataBreve(x.r.data))}</span>
+    <span class="cl-match">${esc(x.r.casa)} ${x.p ? `<b class="cl-ris">${x.p.gol_casa}-${x.p.gol_ospite}</b>` : "–"} ${esc(x.r.ospite)}
+    <small>${esc(nomeLega(x.r.lega))} · Under 2,5 · modello ${pct(x.r.p)} · quota ${dec(x.r.quota)}</small></span>
+    ${x.p ? `<i class="cl-esito ${x.ok ? "si" : "no"}">${x.ok ? "✓ presa" : "✗ persa"}</i>` : `<i class="cl-esito attesa">in attesa</i>`}</div>`;
+  return `<div class="cl-prova">
+    <h3>Strategia in prova: Under 2,5 di valore</h3>
+    <p>Gioca Under 2,5 quando la quota è al massimo 3 e paga almeno il 5% in più della quota equa del modello. Vale per tutti e 5 i campionati. Le giocate si bloccano, con la quota di quel momento, ogni volta che apri questa pagina prima della partita.</p>
+    <div class="cl-tiles">
+      ${tile("Da oggi: prese", chiusi.length ? `${prese}/${chiusi.length}` : "–", chiusi.length ? pct(prese / chiusi.length) : `registrazione dal ${esc(dataBreve(PROVA.dal))}`)}
+      ${tile("Da oggi: rendimento", chiusi.length ? segnoRend(profitto / chiusi.length) : "–", chiusi.length ? `${(profitto >= 0 ? "+" : "") + dec(profitto)} su ${chiusi.length} € puntati` : "nessuna partita conclusa")}
+      ${tile("In attesa", attesa.length, "giocate bloccate, partita da giocare")}
+      ${tile("Stagione simulata", simN ? segnoRend(simP / simN) : "–", `${simW}/${simN} prese, calcolate dopo`)}
+    </div>
+    ${chiusi.length || attesa.length ? `<div class="cl-lista">${[...attesa, ...chiusi.reverse()].map(riga).join("")}</div>` : `<p class="muted cl-piccolo">Ancora nessuna giocata registrata: compaiono quando il calendario delle prossime partite è disponibile e una partita rispetta la regola.</p>`}
+    <p class="muted cl-piccolo">Conta solo il riquadro "Da oggi": sono partite nuove, mai usate per scegliere la regola. Se dopo un centinaio di giocate il rendimento resta positivo, il vantaggio è probabilmente reale.</p>
+  </div>`;
 }
 
 function mostraStato() {
@@ -382,7 +449,7 @@ function renderStrategie(arg) {
       <span class="cl-match"><b>${esc(p.casa)}</b> – <b>${esc(p.ospite)}</b><small>${g ? `Giocata: <b>${esc(g.nome)}</b> · ${pct(g.p)} · quota equa ${dec(1 / g.p)}` : "Nessuna giocata"}</small></span><span></span></a>`;
   }).join("");
 
-  $("sez-strategie").innerHTML = `
+  $("sez-strategie").innerHTML = boxProva() + `
     <p class="cl-piccolo">Ogni strategia sceglie al massimo una giocata per partita, usando la previsione che il modello avrebbe fatto quel giorno con le sole partite precedenti. Poi la confronto con il risultato vero. Si parte dalla giornata 2.</p>
 
     <form class="cl-tua" id="form-soglie">
@@ -661,6 +728,7 @@ window.addEventListener("hashchange", () => { render(); window.scrollTo(0, 0); }
   document.body.style.visibility = "visible";
   try {
     await leggiTabella();
+    await registraProva();
   } catch (e) {
     $("errore").textContent = "Non riesco a leggere i dati: " + (e.message || e);
   }

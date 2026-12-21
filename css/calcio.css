@@ -148,3 +148,10 @@ a.cl-riga:hover { background: #faf5ee; }
 .cl-strat-g .cl-lista { margin: 0; border: 0; border-top: 1px solid var(--line); border-radius: 0 0 var(--radius) var(--radius); }
 .cl-strat td:first-child { min-width: 170px; }
 @media (max-width: 520px) { .cl-strat .att { display: none; } .cl-strat td:first-child { min-width: 150px; } }
+
+/* strategia in prova */
+.cl-prova { margin-top: 14px; background: #eef1e8; border: 1px solid #dfe5d4; border-radius: var(--radius); padding: 14px 16px; }
+.cl-prova h3 { margin: 0 0 6px; font-size: 1.3rem; }
+.cl-prova > p { margin: 0; font-size: 0.9rem; line-height: 1.5; }
+.cl-prova .cl-lista { margin-top: 12px; }
+.cl-esito.attesa { background: var(--soft); color: var(--muted); }

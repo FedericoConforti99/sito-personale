@@ -427,6 +427,8 @@
     { id: "dc", nome: "Sempre la doppia chance della favorita", regola: (gs) => { const e = migliore(gs.filter((g) => g.gruppo === "esito")); return gs.find((g) => g.chiave === (e.chiave === "2" ? "X2" : "1X")); } },
     { id: "o15", nome: "Sempre Over 1,5", regola: (gs) => gs.find((g) => g.chiave === "O15") },
     { id: "ou25", nome: "Over o Under 2,5, il più probabile", regola: (gs) => migliore(gs.filter((g) => g.chiave === "O25" || g.chiave === "U25")) },
+    { id: "under", inProva: true, nome: "In prova · Under 2,5 di valore: quota fino a 3 e almeno il 5% sopra la quota equa",
+      regola: (gs) => { const u = gs.find((g) => g.chiave === "U25"); return u && u.quota && u.quota <= 3 && u.p * u.quota >= 1.05 ? u : null; } },
     { id: "valore", nome: "Valore: 1X2 dove la quota paga più del 10% sopra quella equa", regola: (gs) => migliore(gs.filter((g) => g.gruppo === "esito" && g.quota && g.p * g.quota >= 1.1)) },
   ];
 

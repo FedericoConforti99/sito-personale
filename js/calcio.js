@@ -149,10 +149,30 @@ function boxProva() {
   const profitto = chiusi.reduce((s, c) => s + (c.ok ? c.r.quota - 1 : -1), 0);
   // come sarebbe andata nella stagione fino a oggi (tutti e 5 i campionati, previsioni "di allora")
   let simN = 0, simW = 0, simP = 0;
+  const perG = {};
   LEGHE.forEach((l) => {
     const v = M.valutaStrategia(passate(l.id), st.regola);
     simN += v.giocate; simW += v.vinte; simP += v.profitto;
+    v.scelte.forEach((c) => { if (c.g) (perG[c.s.giornata] = perG[c.s.giornata] || []).push({ ...c, lega: l.id }); });
   });
+  let cumulato = 0;
+  const righeG = Object.keys(perG).map(Number).sort((a, b) => a - b).map((g) => {
+    const cs = perG[g];
+    const prese_ = cs.filter((c) => c.ok).length;
+    const guad = cs.reduce((s, c) => s + (c.ok ? c.g.quota - 1 : -1), 0);
+    cumulato += guad;
+    return { g, cs, prese_, guad, cum: cumulato };
+  });
+  const passateHtml = righeG.length ? `
+    <h4 class="cl-sotto">Le giornate passate, simulate (1 € a giocata)</h4>
+    <div class="table-wrap"><table class="cl-tab">
+      <thead><tr><th>Giornata</th><th class="n">Giocate</th><th class="n">Prese</th><th class="n">Guadagno</th><th class="n">Totale</th></tr></thead>
+      <tbody>${righeG.map((r) => `<tr><td>${r.g}</td><td class="n">${r.cs.length}</td><td class="n">${r.prese_}</td><td class="n ${r.guad >= 0 ? "pos" : "neg"}">${euro(r.guad)}</td><td class="n"><b>${euro(r.cum)}</b></td></tr>`).join("")}</tbody>
+    </table></div>
+    ${righeG.slice().reverse().map((r) => `<details class="cl-strat-g"><summary><b>Giornata ${r.g}</b><span>${r.prese_}/${r.cs.length} prese · ${euro(r.guad)}</span></summary>
+      <div class="cl-lista">${r.cs.map((c) => { const p = c.s.partita; return `<div class="cl-riga statica"><span class="cl-ora">${esc(dataBreve(p.data))}</span>
+        <span class="cl-match">${esc(p.casa)} <b class="cl-ris">${p.gol_casa}-${p.gol_ospite}</b> ${esc(p.ospite)}<small>${esc(nomeLega(c.lega))} · Under 2,5 · modello ${pct(c.g.p)} · quota ${dec(c.g.quota)}</small></span>
+        <i class="cl-esito ${c.ok ? "si" : "no"}">${c.ok ? `✓ ${euro(c.g.quota - 1)}` : "✗ −1,00 €"}</i></div>`; }).join("")}</div></details>`).join("")}` : "";
   const riga = (x) => `<div class="cl-riga statica"><span class="cl-ora">${esc(dataBreve(x.r.data))}</span>
     <span class="cl-match">${esc(x.r.casa)} ${x.p ? `<b class="cl-ris">${x.p.gol_casa}-${x.p.gol_ospite}</b>` : "–"} ${esc(x.r.ospite)}
     <small>${esc(nomeLega(x.r.lega))} · Under 2,5 · modello ${pct(x.r.p)} · quota ${dec(x.r.quota)}</small></span>
@@ -167,7 +187,8 @@ function boxProva() {
       ${tile("Stagione simulata", simN ? segnoRend(simP / simN) : "–", `${simW}/${simN} prese, calcolate dopo`)}
     </div>
     ${chiusi.length || attesa.length ? `<div class="cl-lista">${[...attesa, ...chiusi.reverse()].map(riga).join("")}</div>` : `<p class="muted cl-piccolo">Ancora nessuna giocata registrata: compaiono quando il calendario delle prossime partite è disponibile e una partita rispetta la regola.</p>`}
-    <p class="muted cl-piccolo">Conta solo il riquadro "Da oggi": sono partite nuove, mai usate per scegliere la regola. Se dopo un centinaio di giocate il rendimento resta positivo, il vantaggio è probabilmente reale.</p>
+    ${passateHtml}
+    <p class="muted cl-piccolo">Le giornate passate sono calcolate dopo, con le previsioni che il modello avrebbe fatto quel giorno e la quota media dei bookmaker: servono a capire l'andamento, ma conta soprattutto il riquadro "Da oggi": sono partite nuove, mai usate per scegliere la regola. Se dopo un centinaio di giocate il rendimento resta positivo, il vantaggio è probabilmente reale.</p>
   </div>`;
 }
 
@@ -404,6 +425,8 @@ function segnoRend(r) {
   return (v > 0 ? "+" : "") + String(v).replace(".", ",") + "%";
 }
 
+const euro = (x) => (x > 0 ? "+" : x < 0 ? "−" : "") + dec(Math.abs(x)) + " €";
+
 function renderStrategie(arg) {
   const storicoP = passate();
   if (!storicoP.some((s) => s.pr)) { $("sez-strategie").innerHTML = `<p class="muted">Servono più partite giocate.</p>`; return; }
@@ -430,7 +453,9 @@ function renderStrategie(arg) {
     const cs = perG[g];
     const gioc = cs.filter((c) => c.g);
     const ok = gioc.filter((c) => c.ok).length;
-    return `<details class="cl-strat-g"><summary><b>Giornata ${g}</b><span>${gioc.length ? `${ok}/${gioc.length} indovinate` : "nessuna giocata"}</span></summary>
+    const conQ = gioc.filter((c) => c.g.quota);
+    const guad = conQ.reduce((s, c) => s + (c.ok ? c.g.quota - 1 : -1), 0);
+    return `<details class="cl-strat-g"><summary><b>Giornata ${g}</b><span>${gioc.length ? `${ok}/${gioc.length} indovinate${conQ.length ? ` · ${euro(guad)}` : ""}` : "nessuna giocata"}</span></summary>
       <div class="cl-lista">${cs.map((c) => {
         const p = c.s.partita;
         return `<div class="cl-riga statica"><span class="cl-ora">${esc(dataBreve(p.data))}</span>
@@ -717,7 +742,14 @@ $("leghe").addEventListener("click", (e) => {
 $("conf-casa").addEventListener("change", renderConfronto);
 $("conf-ospite").addEventListener("change", renderConfronto);
 $("aggiorna").addEventListener("click", async () => { $("errore").textContent = ""; await aggiornaDati(); render(); });
-window.addEventListener("hashchange", () => { render(); window.scrollTo(0, 0); });
+window.addEventListener("hashchange", (e) => {
+  // si torna in cima solo cambiando sezione; dentro la stessa (strategie, giornate…) la pagina resta dov'è
+  const sez = (u) => ((u || "").split("#")[1] || "campionato").split("/")[0];
+  const stessa = sez(e.oldURL) === sez(e.newURL) && !["partita", "squadra"].includes(sez(e.newURL));
+  const y = window.scrollY;
+  render();
+  window.scrollTo(0, stessa ? y : 0);
+});
 
 (async () => {
   const sessione = await requireSession();

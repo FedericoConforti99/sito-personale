@@ -155,3 +155,6 @@ a.cl-riga:hover { background: #faf5ee; }
 .cl-prova > p { margin: 0; font-size: 0.9rem; line-height: 1.5; }
 .cl-prova .cl-lista { margin-top: 12px; }
 .cl-esito.attesa { background: var(--soft); color: var(--muted); }
+.cl-sotto { margin: 16px 0 8px; font-size: 0.82rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); font-weight: 600; }
+.cl-tab td.pos { color: #3f5f30; }
+.cl-tab td.neg { color: var(--error); }

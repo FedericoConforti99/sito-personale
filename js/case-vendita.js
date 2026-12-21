@@ -39,6 +39,7 @@ function scheda(c) {
       </div>
       <h3>${esc(c.titolo)}</h3>
       <p class="prezzo">${prezzoTesto(c)}</p>
+      ${c.prezzo && !via ? `<p class="mutuo"><a href="mutuo.html?casa=${c.id}">Calcola il mutuo →</a></p>` : ""}
       ${misure ? `<p class="misure">${misure}</p>` : ""}
       <p class="anno">Anno di costruzione: <strong>${esc(c.anno_testo || c.anno_costruzione || "n.d.")}</strong></p>
       <p>${esc(luogo)}</p>

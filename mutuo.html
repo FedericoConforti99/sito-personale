@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Calcolatore di mutuo</title>
+  <link rel="stylesheet" href="css/style.css?v=6">
+  <link rel="stylesheet" href="css/mutuo.css?v=1">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/config.js"></script>
+</head>
+<body style="visibility:hidden">
+  <header class="top">
+    <a class="back" href="case-vendita.html">← Case in vendita</a>
+    <a class="avatar" href="profilo.html" aria-label="Il mio profilo"></a>
+  </header>
+
+  <main class="wide">
+    <h2>Calcolatore di mutuo</h2>
+    <p class="muted">Quanto ti serve, quanto paghi al mese e quali offerte convengono.</p>
+    <p class="mu-casa" id="casa" hidden></p>
+    <p class="error" id="load-error" role="alert"></p>
+
+    <div class="mu-colonne">
+      <form id="modulo" autocomplete="off">
+        <section class="tile">
+          <h3>La casa</h3>
+          <label for="prezzo">Prezzo (€)</label>
+          <input id="prezzo" type="text" inputmode="numeric">
+          <div class="row2">
+            <div><label for="anticipo">Anticipo</label>
+              <input id="anticipo" type="text" inputmode="decimal"></div>
+            <div><label for="anticipoIn">Anticipo in</label>
+              <select id="anticipoIn"><option value="perc">Percento</option><option value="euro">Euro</option></select></div>
+          </div>
+          <div class="row2">
+            <div><label for="venditore">Chi vende</label>
+              <select id="venditore"><option value="privato">Privato</option><option value="costruttore">Costruttore (con IVA)</option></select></div>
+            <div><label for="uso">Per te è</label>
+              <select id="uso"><option value="prima">Prima casa</option><option value="seconda">Seconda casa</option></select></div>
+          </div>
+          <label class="mu-spunta"><input type="checkbox" id="classeAB"> Classe energetica A o B</label>
+        </section>
+
+        <section class="tile">
+          <h3>Il mutuo</h3>
+          <div class="row2">
+            <div><label for="anni">Durata</label>
+              <select id="anni"><option value="10">10 anni</option><option value="15">15 anni</option><option value="20">20 anni</option><option value="25">25 anni</option><option value="30">30 anni</option></select></div>
+            <div><label for="tipo">Tasso</label>
+              <select id="tipo"><option value="fisso">Fisso</option><option value="variabile">Variabile</option></select></div>
+          </div>
+          <label for="tan">Tasso annuo, TAN (%)</label>
+          <input id="tan" type="text" inputmode="decimal" aria-describedby="tan-nota">
+          <p class="mu-nota" id="tan-nota"></p>
+        </section>
+
+        <section class="tile">
+          <h3>Quanto puoi spendere</h3>
+          <div class="row2">
+            <div><label for="reddito">Reddito netto al mese (€)</label>
+              <input id="reddito" type="text" inputmode="numeric" placeholder="es. 2.000"></div>
+            <div><label for="altreRate">Altre rate al mese (€)</label>
+              <input id="altreRate" type="text" inputmode="numeric" placeholder="0"></div>
+          </div>
+          <div class="row2">
+            <div><label for="risparmi">Risparmi da usare (€)</label>
+              <input id="risparmi" type="text" inputmode="numeric" placeholder="facoltativo"></div>
+            <div><label for="soglia">Limite rate su reddito</label>
+              <select id="soglia"><option value="30">30%</option><option value="33">33%</option><option value="35">35%</option></select></div>
+          </div>
+          <label class="mu-spunta"><input type="checkbox" id="under36"> Ho meno di 36 anni</label>
+        </section>
+
+        <details class="tile">
+          <summary>Spese di acquisto: modifica le stime</summary>
+          <label for="rendita">Rendita catastale (€), dalla visura</label>
+          <input id="rendita" type="text" inputmode="decimal" placeholder="facoltativa, abbassa la stima delle imposte">
+          <div class="row2">
+            <div><label for="agenzia">Agenzia (%, più IVA)</label>
+              <input id="agenzia" type="text" inputmode="decimal"></div>
+            <div><label for="notaio">Notaio, casa e mutuo (€)</label>
+              <input id="notaio" type="text" inputmode="numeric"></div>
+          </div>
+          <label for="banca">Istruttoria e perizia (€)</label>
+          <input id="banca" type="text" inputmode="numeric">
+        </details>
+
+        <p class="mu-nota">I dati che inserisci restano solo in questo browser. <button type="button" class="mu-link" id="azzera">Cancellali</button></p>
+      </form>
+
+      <div class="mu-risultati" aria-live="polite" id="risultati"></div>
+    </div>
+
+    <section id="offerte" class="mu-offerte">
+      <h2>Offerte delle banche</h2>
+      <p class="muted" id="offerte-intro">Caricamento delle offerte…</p>
+      <div id="offerte-lista"></div>
+    </section>
+  </main>
+
+  <script src="js/auth.js?v=2"></script>
+  <script src="js/mutuo.js?v=1"></script>
+</body>
+</html>

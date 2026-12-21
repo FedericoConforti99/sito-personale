@@ -107,12 +107,16 @@ function situazione() {
 }
 
 /* ---------- Offerte ---------- */
+const perQuota = (o, s) => {
+  const ltv = Math.round(s.ltv * 10) / 10;
+  return ltv <= o.ltv_max && (o.ltv_min === 0 || ltv > o.ltv_min - 1);
+};
+const perRequisiti = (o) => (!o.solo_under36 || v.under36) && (!o.solo_classe_ab || v.classeAB);
+
 // Offerte adatte, dalla meno cara: rate di tutta la durata più spese iniziali
 function offerteAdatte(s) {
-  const ltv = Math.round(s.ltv * 10) / 10;
   return offerte
-    .filter((o) => ltv <= o.ltv_max && (o.ltv_min === 0 || ltv > o.ltv_min - 1)
-      && (!o.solo_under36 || v.under36) && (!o.solo_classe_ab || v.classeAB))
+    .filter((o) => perQuota(o, s) && perRequisiti(o))
     .map((o) => {
       const rata = rataMensile(s.mutuo, o.tan, s.anni);
       return { ...o, rata, costo: rata * s.anni * 12 + Number(o.spese_iniziali || 0) };
@@ -148,13 +152,20 @@ function renderOfferte(s, adatte) {
   }
   const data = offerte.map((o) => o.verificato_il).sort()[0];
   $("offerte-intro").textContent = `Tassi letti sui siti di confronto il ${fmtData(data)}. Sono indicativi: rata e costo sono ricalcolati sul tuo mutuo, ma la banca può proporti un tasso diverso.`;
+  const nascoste = offerte.filter((o) => perQuota(o, s) && !perRequisiti(o));
+  const spunte = [
+    !v.under36 && nascoste.some((o) => o.solo_under36) && "“Ho meno di 36 anni”",
+    !v.classeAB && nascoste.some((o) => o.solo_classe_ab) && "“Classe energetica A o B”",
+  ].filter(Boolean).join(" e ");
+  const avviso = nascoste.length
+    ? `<p class="mu-casa">${nascoste.length === 1 ? "C'è un'altra offerta riservata" : `Ci sono altre ${nascoste.length} offerte riservate`}: spunta, se valgono per te, ${spunte}.</p>` : "";
   const blocco = (tipo, titolo, nota) => {
     const lista = adatte.filter((o) => èTipo(o, tipo));
     return `<h3>${titolo}</h3>${nota}` + (lista.length
       ? `<div class="mu-elenco">${lista.map((o, i) => rigaOfferta(o, i === 0, s)).join("")}</div>`
       : `<p class="muted">Nessuna offerta raccolta per questa situazione.${s.ltv > LTV_MAX ? " Prova con un anticipo di almeno il 20%." : ""}</p>`);
   };
-  $("offerte-lista").innerHTML = blocco("fisso", "Tasso fisso", "")
+  $("offerte-lista").innerHTML = avviso + blocco("fisso", "Tasso fisso", "")
     + blocco("variabile", "Tasso variabile", `<p class="muted">Rata e costo valgono solo se il tasso resta quello di oggi.</p>`);
 }
 
@@ -311,12 +322,10 @@ $("tan-nota").addEventListener("click", (e) => {
   v.tanScelto = false;
   aggiorna();
 });
-$("azzera").addEventListener("click", () => {
-  v = { ...PREDEFINITI };
-  localStorage.removeItem(MEMORIA);
-  $("casa").hidden = true;
-  riempiModulo();
-  render();
+// Toglie solo gli importi personali: casa, tasso e offerte non cambiano
+$("svuota").addEventListener("click", () => {
+  ["reddito", "altreRate", "risparmi"].forEach((id) => { v[id] = null; scriviNumero(id); });
+  aggiorna();
 });
 $("offerte-lista").addEventListener("click", (e) => {
   const b = e.target.closest("button[data-id]");

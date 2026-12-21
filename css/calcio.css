@@ -117,7 +117,7 @@ a.cl-riga:hover { background: #faf5ee; }
 
 /* giornate precedenti */
 .cl-nav-giornata { display: flex; align-items: center; gap: 10px; margin-top: 14px; }
-.cl-nav-giornata select { width: auto; margin: 0; padding: 8px 12px; }
+.cl-nav-giornata select { width: auto; margin: 0; padding: 8px 40px 8px 12px; }
 .ghost-link { display: inline-flex; align-items: center; justify-content: center; width: 38px; height: 38px; border: 1px solid var(--soft-hover); border-radius: 10px; text-decoration: none; color: var(--text); background: var(--card); }
 .ghost-link:hover { background: #f6efe5; }
 .ghost-link.off { opacity: .35; pointer-events: none; }

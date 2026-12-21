@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Case in vendita</title>
+  <link rel="stylesheet" href="css/style.css?v=6">
+  <link rel="stylesheet" href="css/case-vendita.css?v=1">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/config.js"></script>
+</head>
+<body style="visibility:hidden">
+  <header class="top">
+    <a class="back" href="home.html">← Home</a>
+    <a class="avatar" href="profilo.html" aria-label="Il mio profilo"></a>
+  </header>
+
+  <main>
+    <h2>Case in vendita</h2>
+    <p class="muted">Case vendute da privati, costruttori e cooperative, trovate fuori dai grandi portali.</p>
+
+    <div class="filters" id="filtro" role="group" aria-label="Filtra per venditore">
+      <button type="button" class="chip active" data-f="tutte" aria-pressed="true">Tutte</button>
+      <button type="button" class="chip" data-f="privato" aria-pressed="false">Privati</button>
+      <button type="button" class="chip" data-f="costruttore" aria-pressed="false">Costruttori</button>
+      <button type="button" class="chip" data-f="cooperativa" aria-pressed="false">Cooperative</button>
+    </div>
+
+    <div class="cv-filtri">
+      <div><label for="f-dove">Dove</label>
+        <select id="f-dove"><option value="">Milano e dintorni</option><option value="milano">Solo Milano</option><option value="fuori">Solo dintorni</option></select></div>
+      <div><label for="f-prezzo">Prezzo massimo</label>
+        <select id="f-prezzo"><option value="">Qualsiasi</option><option value="150000">150.000 €</option><option value="175000">175.000 €</option><option value="200000">200.000 €</option><option value="225000">225.000 €</option></select></div>
+      <div><label for="f-mq">Superficie minima</label>
+        <select id="f-mq"><option value="">Qualsiasi</option><option value="40">40 m²</option><option value="50">50 m²</option><option value="60">60 m²</option></select></div>
+      <div><label for="f-ordine">Ordina per</label>
+        <select id="f-ordine"><option value="prezzo">Prezzo</option><option value="mq">Superficie</option><option value="recenti">Più recenti</option></select></div>
+    </div>
+
+    <label class="cv-nascoste"><input type="checkbox" id="f-nascoste"> Mostra anche quelle non più disponibili</label>
+
+    <p class="muted" id="conteggio" aria-live="polite"></p>
+    <p class="error" id="load-error" role="alert"></p>
+    <div id="lista" class="lista-offerte">
+      <p class="muted">Caricamento delle case…</p>
+    </div>
+  </main>
+
+  <script src="js/auth.js?v=2"></script>
+  <script src="js/case-vendita.js?v=1"></script>
+</body>
+</html>

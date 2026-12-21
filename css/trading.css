@@ -13,6 +13,18 @@
 .tr-opz input { width: auto; margin: 0; padding: 0; accent-color: var(--accent); }
 
 .tr-box { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px; box-shadow: 0 8px 30px rgba(80, 60, 30, 0.06); }
+.tr-azienda { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin-bottom: 6px; }
+.tr-azienda a { font-family: var(--serif); font-size: 1.6rem; font-weight: 600; color: var(--accent-dark); text-decoration: none; }
+.tr-azienda a:hover { text-decoration: underline; }
+.tr-azienda .muted { font-size: 0.88rem; }
+
+.tr-titolo-sez { margin: 28px 0 0; font-size: 1.5rem; }
+.tr-aziende { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; margin-top: 12px; }
+.tr-az { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
+.tr-az-nome { font-family: var(--serif); font-size: 1.3rem; font-weight: 600; color: var(--accent-dark); text-decoration: none; line-height: 1.15; }
+.tr-az-nome:hover { text-decoration: underline; }
+.tr-az-meta { font-size: 0.82rem; color: var(--muted); margin-bottom: 4px; }
+
 .tr-legenda { min-height: 22px; margin-bottom: 6px; font-size: 0.88rem; color: var(--muted); font-variant-numeric: tabular-nums; }
 .tr-legenda b { color: var(--text); font-weight: 600; }
 .tr-legenda .su { color: var(--su); }

@@ -5,7 +5,28 @@ const TR_CONFIG = {
   WORKER_URL: "https://trading-candele-api.federico-conforti5.workers.dev",
   AGGIORNA_OGNI_MIN: 10,
 };
-const TR_TITOLI = ["SPY", "CAT", "COST", "FTNT", "GOOGL", "JPM", "KO", "LLY", "LYB", "NEE", "ON", "PLD", "SLB", "SN", "SNDK", "VLO"];
+// Aziende valutate: nome, settore e pagina ufficiale che spiega cosa fa l'azienda
+const TR_TITOLI = [
+  { t: "SPY",   nome: "SPDR S&P 500 ETF Trust", settore: "Indice S&P 500 (ETF)",              url: "https://www.ssga.com/us/en/intermediary/etfs/state-street-spdr-sp-500-etf-trust-spy" },
+  { t: "CAT",   nome: "Caterpillar",            settore: "Macchine per costruzioni e miniere", url: "https://www.caterpillar.com/en/company.html" },
+  { t: "COST",  nome: "Costco",                 settore: "Grande distribuzione",               url: "https://www.costco.com/about.html" },
+  { t: "FTNT",  nome: "Fortinet",               settore: "Cybersecurity",                      url: "https://www.fortinet.com/corporate/about-us" },
+  { t: "GOOGL", nome: "Alphabet (Google)",      settore: "Internet e tecnologia",              url: "https://abc.xyz/" },
+  { t: "JPM",   nome: "JPMorgan Chase",         settore: "Banca",                              url: "https://www.jpmorganchase.com/about" },
+  { t: "KO",    nome: "Coca-Cola",              settore: "Bevande",                            url: "https://investors.coca-colacompany.com/about" },
+  { t: "LLY",   nome: "Eli Lilly",              settore: "Farmaceutica",                       url: "https://www.lilly.com/about" },
+  { t: "LYB",   nome: "LyondellBasell",         settore: "Chimica e plastiche",                url: "https://www.lyondellbasell.com/en/about-us/" },
+  { t: "NEE",   nome: "NextEra Energy",         settore: "Energia elettrica e rinnovabili",    url: "https://www.nexteraenergy.com/company.html" },
+  { t: "ON",    nome: "onsemi",                 settore: "Semiconduttori",                     url: "https://www.onsemi.com/company/about-onsemi" },
+  { t: "PLD",   nome: "Prologis",               settore: "Immobili logistici",                 url: "https://www.prologis.com/about" },
+  { t: "SLB",   nome: "SLB",                    settore: "Servizi per petrolio e gas",         url: "https://www.slb.com/about" },
+  { t: "SN",    nome: "SharkNinja",             settore: "Piccoli elettrodomestici",           url: "https://www.sharkninja.com/about-us/our-company.html" },
+  { t: "SNDK",  nome: "Sandisk",                settore: "Memorie flash e archiviazione",      url: "https://www.sandisk.com/company/about-us" },
+  { t: "VLO",   nome: "Valero Energy",          settore: "Raffinazione del petrolio",          url: "https://www.valero.com/about" },
+];
+function azienda(ticker) {
+  return TR_TITOLI.find(function (a) { return a.t === ticker; }) || { t: ticker, nome: ticker, settore: "", url: "" };
+}
 
 let trTokenMem = "";
 let dati = [];
@@ -202,8 +223,17 @@ function stato(testo, errore) {
   el.classList.toggle("errore", !!errore);
 }
 
+function mostraAzienda(ticker) {
+  const a = azienda(ticker);
+  const link = document.getElementById("azienda-link");
+  link.textContent = a.nome + " ↗";
+  link.href = a.url;
+  document.getElementById("azienda-info").textContent = a.t + " · " + a.settore;
+}
+
 async function carica() {
   const ticker = document.getElementById("titolo").value;
+  mostraAzienda(ticker);
   const mio = ++caricamento;
   stato("Carico " + ticker + "…");
   try {
@@ -253,12 +283,41 @@ async function avviaDati() {
 }
 
 const selTitolo = document.getElementById("titolo");
-TR_TITOLI.forEach(function (t) {
+TR_TITOLI.forEach(function (a) {
   const o = document.createElement("option");
-  o.value = t; o.textContent = t;
+  o.value = a.t; o.textContent = a.t + " · " + a.nome;
   selTitolo.appendChild(o);
 });
 selTitolo.addEventListener("change", carica);
+
+// Elenco di tutte le aziende: il nome porta alla pagina ufficiale, il pulsante mostra il grafico
+const elAziende = document.getElementById("aziende");
+TR_TITOLI.forEach(function (a) {
+  const scheda = document.createElement("div");
+  scheda.className = "tr-az";
+  const nome = document.createElement("a");
+  nome.className = "tr-az-nome";
+  nome.href = a.url;
+  nome.target = "_blank";
+  nome.rel = "noopener noreferrer";
+  nome.textContent = a.nome + " ↗";
+  const meta = document.createElement("div");
+  meta.className = "tr-az-meta";
+  meta.textContent = a.t + " · " + a.settore;
+  const vai = document.createElement("button");
+  vai.type = "button";
+  vai.className = "chip";
+  vai.textContent = "Mostra grafico";
+  vai.addEventListener("click", function () {
+    selTitolo.value = a.t;
+    carica();
+    document.getElementById("grafico").scrollIntoView({ behavior: "smooth", block: "center" });
+  });
+  scheda.appendChild(nome);
+  scheda.appendChild(meta);
+  scheda.appendChild(vai);
+  elAziende.appendChild(scheda);
+});
 document.querySelectorAll("#periodi button").forEach(function (b) {
   b.addEventListener("click", function () { applicaRange(b.dataset.r); });
 });

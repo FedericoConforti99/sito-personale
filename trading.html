@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Trading</title>
   <link rel="stylesheet" href="css/style.css?v=5">
-  <link rel="stylesheet" href="css/trading.css?v=1">
+  <link rel="stylesheet" href="css/trading.css?v=2">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="js/config.js"></script>
 </head>
@@ -44,10 +44,18 @@
       </div>
 
       <div class="tr-box">
+        <div class="tr-azienda">
+          <a id="azienda-link" href="#" target="_blank" rel="noopener noreferrer"></a>
+          <span class="muted" id="azienda-info"></span>
+        </div>
         <div id="legenda" class="tr-legenda"></div>
         <div id="grafico"></div>
         <p class="muted tr-stato" id="stato" aria-live="polite"></p>
       </div>
+
+      <h3 class="tr-titolo-sez">Le aziende che stiamo valutando</h3>
+      <p class="muted tr-piccolo">Tocca il nome per leggere sul sito ufficiale cosa fa l'azienda; i link si aprono in una nuova scheda.</p>
+      <div class="tr-aziende" id="aziende"></div>
 
       <p class="muted tr-piccolo">
         Prezzi giornalieri corretti per gli split. Gli incroci tra la media a 50 e a 200 giorni sono solo un esempio
@@ -58,6 +66,6 @@
 
   <script src="https://cdn.jsdelivr.net/npm/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js"></script>
   <script src="js/auth.js?v=2"></script>
-  <script src="js/trading.js?v=1"></script>
+  <script src="js/trading.js?v=2"></script>
 </body>
 </html>

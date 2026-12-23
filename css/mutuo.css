@@ -51,3 +51,16 @@ button.mu-link:hover { background: none; color: var(--accent-dark); }
 }
 .mu-offerta .nome p.serve { color: #8a6420; font-weight: 600; }
 .mu-offerta.non-adatta .dato { opacity: .65; }
+a.mu-vai { color: var(--accent); font-weight: 500; text-decoration: none; }
+
+/* Calcolatore di rendimento */
+.re-cifre { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 12px; }
+.re-cifre > div { min-width: 0; }
+.tile .re-cifre p.mu-rata { font-size: 2.2rem; margin: 4px 0 6px; white-space: nowrap; }
+.re-cifre p.re-nome { font-weight: 600; color: var(--text); }
+.re-tabella { margin-top: 14px; overflow-x: auto; }
+.re-tabella th, .re-tabella td { padding: 8px 6px; text-align: right; font-size: 0.85rem; }
+.re-tabella th:first-child, .re-tabella td:first-child { text-align: left; }
+.re-tabella tr.attuale td { background: #f8f0e0; font-weight: 600; }
+@media (max-width: 420px) { .re-cifre { grid-template-columns: 1fr; } }
+#contratto-nota { margin-bottom: 16px; }

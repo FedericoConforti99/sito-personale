@@ -1,12 +1,7 @@
 // Calcolatore di mutuo. I calcoli avvengono nel browser e i valori inseriti restano
 // in localStorage. Le offerte arrivano da public.mutui_tassi (RLS: solo il tuo utente).
 
-const $ = (id) => document.getElementById(id);
-const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const urlSicuro = (u) => /^https?:\/\//i.test(u || "") ? u : "";
-const num = (n, dec = 0) => Number(n).toLocaleString("it-IT", { useGrouping: "always", minimumFractionDigits: dec, maximumFractionDigits: dec });
-const euro = (n) => `${num(Math.round(n))} €`;
-const perc = (n) => `${num(n, 2)}%`;
 const fmtData = (iso) => new Date(iso + "T00:00:00").toLocaleDateString("it-IT", { day: "numeric", month: "long", year: "numeric" });
 
 const MEMORIA = "mutuo.valori";
@@ -34,15 +29,6 @@ function salva() {
 /* ---------- Numeri scritti all'italiana ---------- */
 const èPercentuale = (id) => id === "tan" || id === "agenzia" || (id === "anticipo" && v.anticipoIn === "perc");
 
-// "200.000" = duecentomila, "3,35" e "3.35" = tre virgola trentacinque
-function leggiNumero(testo, percentuale) {
-  let t = testo.replace(/[\s€%]/g, "");
-  if (!t) return null;
-  if (t.includes(",")) t = t.replace(/\./g, "").replace(",", ".");
-  else if (!percentuale && /^\d{1,3}(\.\d{3})+$/.test(t)) t = t.replace(/\./g, "");
-  const n = Number(t);
-  return Number.isFinite(n) && n >= 0 ? n : null;
-}
 function scriviNumero(id) {
   const n = v[id];
   $(id).value = n == null ? "" : id === "tan" ? num(n, 2)
@@ -50,37 +36,7 @@ function scriviNumero(id) {
 }
 
 /* ---------- Calcoli ---------- */
-// Rata costante (ammortamento alla francese)
-function rataMensile(capitale, tan, anni) {
-  const n = anni * 12, i = tan / 1200;
-  return i ? capitale * i / (1 - (1 + i) ** -n) : capitale / n;
-}
-function capitaleDaRata(rata, tan, anni) {
-  const n = anni * 12, i = tan / 1200;
-  return i ? rata * (1 - (1 + i) ** -n) / i : rata * n;
-}
-
-// Imposte sulla casa. Da privato si pagano sul valore catastale: senza rendita uso il
-// prezzo, che dà la cifra massima. Da costruttore c'è l'IVA sul prezzo.
-function imposteCasa(prezzo, rendita) {
-  const prima = v.uso === "prima";
-  if (v.venditore === "costruttore") return prezzo * (prima ? 0.04 : 0.10) + 600;
-  const base = rendita ? rendita * (prima ? 115.5 : 126) : prezzo;
-  return Math.max(1000, base * (prima ? 0.02 : 0.09)) + 100;
-}
-const aliquotaMutuo = () => v.uso === "prima" ? 0.0025 : 0.02;
-
-function spese(prezzo, mutuo, rendita = v.rendita) {
-  const s = {
-    imposte: imposteCasa(prezzo, rendita),
-    agenzia: prezzo * (v.agenzia || 0) / 100 * 1.22,
-    notaio: v.notaio || 0,
-    banca: mutuo > 0 ? v.banca || 0 : 0,
-    impostaMutuo: mutuo * aliquotaMutuo(),
-  };
-  s.totale = s.imposte + s.agenzia + s.notaio + s.banca + s.impostaMutuo;
-  return s;
-}
+const spese = (prezzo, mutuo, rendita = v.rendita) => speseAcquisto({ ...v, rendita }, prezzo, mutuo);
 
 // Prezzo più alto per cui i risparmi coprono anticipo e spese, restando nel mutuo
 // massimo e nell'80% del prezzo. Cerca per bisezione.
@@ -88,7 +44,7 @@ function prezzoMassimo(mutuoMax, risparmi) {
   const fattibile = (p) => {
     const senzaMutuo = p + spese(p, 0, null).totale;
     if (senzaMutuo <= risparmi) return true;
-    const mutuo = (senzaMutuo + (v.banca || 0) - risparmi) / (1 - aliquotaMutuo());
+    const mutuo = (senzaMutuo + (v.banca || 0) - risparmi) / (1 - aliquotaMutuo(v));
     return mutuo <= Math.min(mutuoMax, p * LTV_MAX / 100);
   };
   let giu = 0, su = (mutuoMax + risparmi) * 1.01;
@@ -174,8 +130,6 @@ function renderOfferte(s, lista) {
 }
 
 /* ---------- Risultati ---------- */
-const riga = (nome, valore, classe = "") => `<li${classe ? ` class="${classe}"` : ""}><span>${nome}</span><strong>${valore}</strong></li>`;
-
 function riquadroRata(s, rata) {
   const n = s.anni * 12;
   const variabile = v.tipo === "variabile";

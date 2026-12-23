@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Calcolatore di rendimento</title>
+  <link rel="stylesheet" href="css/style.css?v=6">
+  <link rel="stylesheet" href="css/mutuo.css?v=3">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/config.js"></script>
+</head>
+<body style="visibility:hidden">
+  <header class="top">
+    <a class="back" href="case-vendita.html">← Case in vendita</a>
+    <a class="avatar" href="profilo.html" aria-label="Il mio profilo"></a>
+  </header>
+
+  <main class="wide">
+    <h2>Calcolatore di rendimento</h2>
+    <p class="muted">A quanto comprare e a quanto affittare perché l'affitto ripaghi il mutuo.</p>
+    <p class="mu-casa" id="casa" hidden></p>
+    <p class="error" id="load-error" role="alert"></p>
+
+    <div class="mu-colonne">
+      <form id="modulo" autocomplete="off">
+        <section class="tile">
+          <h3>Casa e affitto</h3>
+          <div class="row2">
+            <div><label for="prezzo">Prezzo di acquisto (€)</label>
+              <input id="prezzo" type="text" inputmode="numeric"></div>
+            <div><label for="affitto">Affitto al mese (€)</label>
+              <input id="affitto" type="text" inputmode="numeric"></div>
+          </div>
+          <label for="contratto">Contratto</label>
+          <select id="contratto"><option value="libero">Canone libero</option><option value="concordato">Canone concordato</option></select>
+          <p class="mu-nota" id="contratto-nota"></p>
+          <label for="margine">Quanto vuoi che ti resti al mese (€)</label>
+          <input id="margine" type="text" inputmode="numeric">
+          <p class="mu-nota">Con 0 l'affitto copre esattamente rata, tasse e spese.</p>
+        </section>
+
+        <section class="tile">
+          <h3>Il mutuo</h3>
+          <div class="row2">
+            <div><label for="anticipo">Anticipo</label>
+              <input id="anticipo" type="text" inputmode="decimal"></div>
+            <div><label for="anticipoIn">Anticipo in</label>
+              <select id="anticipoIn"><option value="perc">Percento</option><option value="euro">Euro</option></select></div>
+          </div>
+          <div class="row2">
+            <div><label for="anni">Durata</label>
+              <select id="anni"><option value="10">10 anni</option><option value="15">15 anni</option><option value="20">20 anni</option><option value="25">25 anni</option><option value="30">30 anni</option></select></div>
+            <div><label for="tan">Tasso annuo, TAN (%)</label>
+              <input id="tan" type="text" inputmode="decimal"></div>
+          </div>
+          <p class="mu-nota">Il 3,50% iniziale è una stima prudente: a dicembre 2026 le offerte a tasso fisso per la seconda casa partono da circa il 2,9%.</p>
+        </section>
+
+        <section class="tile">
+          <h3>Tasse e spese ogni anno</h3>
+          <div class="row2">
+            <div><label for="cedolare">Cedolare secca (%)</label>
+              <input id="cedolare" type="text" inputmode="decimal"></div>
+            <div><label for="vuoto">Mesi senza inquilino all'anno</label>
+              <input id="vuoto" type="text" inputmode="decimal"></div>
+          </div>
+          <div class="row2">
+            <div><label for="imu">Aliquota IMU (%)</label>
+              <input id="imu" type="text" inputmode="decimal"></div>
+            <div><label for="rendita">Rendita catastale (€)</label>
+              <input id="rendita" type="text" inputmode="decimal" placeholder="dalla visura"></div>
+          </div>
+          <div class="row2">
+            <div><label for="manutenzione">Manutenzione (% del prezzo)</label>
+              <input id="manutenzione" type="text" inputmode="decimal"></div>
+            <div><label for="condominio">Condominio a carico tuo (€)</label>
+              <input id="condominio" type="text" inputmode="numeric"></div>
+          </div>
+          <label for="assicurazione">Assicurazione (€)</label>
+          <input id="assicurazione" type="text" inputmode="numeric">
+          <p class="mu-nota">Mesi vuoti, manutenzione, condominio e assicurazione sono stime da adattare. Le aliquote IMU sono quelle di Milano 2026: per un altro comune vanno cambiate.</p>
+        </section>
+
+        <details class="tile">
+          <summary>Spese di acquisto: modifica le stime</summary>
+          <div class="row2">
+            <div><label for="venditore">Chi vende</label>
+              <select id="venditore"><option value="privato">Privato</option><option value="costruttore">Costruttore (con IVA)</option></select></div>
+            <div><label for="uso">Agevolazioni prima casa</label>
+              <select id="uso"><option value="seconda">No</option><option value="prima">Sì, ne ho i requisiti</option></select></div>
+          </div>
+          <div class="row2">
+            <div><label for="agenzia">Agenzia (%, più IVA)</label>
+              <input id="agenzia" type="text" inputmode="decimal"></div>
+            <div><label for="notaio">Notaio, casa e mutuo (€)</label>
+              <input id="notaio" type="text" inputmode="numeric"></div>
+          </div>
+          <label for="banca">Istruttoria e perizia (€)</label>
+          <input id="banca" type="text" inputmode="numeric">
+        </details>
+
+        <div>
+          <button type="button" class="mu-link" id="ripristina">Torna ai valori iniziali</button>
+          <p class="mu-nota">I dati che inserisci restano solo in questo browser.</p>
+        </div>
+      </form>
+
+      <div class="mu-risultati" aria-live="polite" id="risultati"></div>
+    </div>
+  </main>
+
+  <script src="js/auth.js?v=2"></script>
+  <script src="js/casa-comune.js?v=1"></script>
+  <script src="js/rendimento.js?v=1"></script>
+</body>
+</html>

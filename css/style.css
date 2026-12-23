@@ -189,6 +189,23 @@ a.tile.link:hover { transform: translateY(-2px); border-color: #d9c9b2; box-shad
 @media (max-width: 520px) { .lista-sughi .riga { grid-template-columns: 1fr auto; } .lista-sughi .tempo { display: none; } }
 .lista-sughi .tipo { font-size: 0.72rem; font-weight: 600; color: #8a6420; background: #f6ead0; border-radius: 999px; padding: 1px 8px; margin-left: 4px; vertical-align: 1px; }
 
+/* ---------- Dove conviene fare la spesa ---------- */
+.link-spesa { margin: 14px 0 4px; padding: 14px 18px; }
+.giorno-spesa { display: flex; align-items: center; gap: 10px; margin: 12px 0 16px; font-size: 0.9rem; }
+.giorno-spesa input { width: auto; margin: 0; }
+.sp-riepilogo, .sp-reparto { margin-bottom: 16px; }
+.tile.sp-riepilogo ul { margin: 8px 0 0; padding-left: 1.2em; line-height: 1.6; font-size: 0.92rem; }
+.tile.sp-reparto ul { list-style: none; margin: 0; padding: 0; line-height: 1.45; }
+.sp-reparto li { padding: 10px 0; border-bottom: 1px solid var(--line); }
+.sp-reparto li:last-child { border-bottom: 0; }
+.sp-testa { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
+.sp-negozio { font-size: 0.78rem; font-weight: 600; color: #4f6b3a; background: #e3eadb; border-radius: 999px; padding: 2px 10px; }
+.sp-prezzo { margin-left: auto; font-weight: 600; white-space: nowrap; }
+.sp-det { font-size: 0.82rem; color: var(--muted); }
+.sp-det a, .sp-totale a { color: var(--accent); }
+.sp-poi { color: #8a6420; }
+.tile p.sp-totale { margin-top: 12px; }
+
 /* ---------- Offerte casa ---------- */
 .lista-offerte { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; margin-top: 16px; }
 .lista-offerte .vuoto { grid-column: 1 / -1; }

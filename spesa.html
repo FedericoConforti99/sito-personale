@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dove conviene fare la spesa</title>
+  <link rel="stylesheet" href="css/style.css?v=7">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/config.js"></script>
+</head>
+<body style="visibility:hidden">
+  <header class="top">
+    <a class="back" href="sughi.html">← Ricette</a>
+    <a class="avatar" href="profilo.html" aria-label="Il mio profilo"></a>
+  </header>
+
+  <main>
+    <h2>Dove conviene fare la spesa</h2>
+    <p class="muted" id="sottotitolo">Il prezzo più basso trovato per ogni ingrediente delle ricette.</p>
+    <label class="giorno-spesa">Giorno della spesa <input type="date" id="giorno"></label>
+
+    <p class="error" id="load-error" role="alert"></p>
+    <div id="contenuto" aria-live="polite"><p class="muted">Caricamento dei prezzi…</p></div>
+  </main>
+
+  <script src="js/auth.js?v=2"></script>
+  <script src="js/spesa-comune.js?v=1"></script>
+  <script src="js/spesa.js?v=1"></script>
+</body>
+</html>

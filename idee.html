@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Idee politiche</title>
+  <link rel="stylesheet" href="css/style.css?v=7">
+  <link rel="stylesheet" href="css/idee.css?v=1">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/config.js"></script>
+</head>
+<body style="visibility:hidden">
+  <header class="top">
+    <a class="back" id="indietro" href="home.html">← Home</a>
+    <a class="avatar" href="profilo.html" aria-label="Il mio profilo"></a>
+  </header>
+
+  <main>
+    <p class="error" id="load-error" role="alert"></p>
+
+    <section id="vista-elenco">
+      <h2>Idee politiche</h2>
+      <p class="muted">Per ogni idea, una scheda breve con i dati a sostegno, quelli contrari e le fonti.</p>
+
+      <form id="nuova" class="todo-form" autocomplete="off">
+        <label for="idea" class="sr-only">Nuova idea</label>
+        <input id="idea" type="text" maxlength="500" placeholder="Scrivi un'idea o una tesi…" enterkeyhint="done" required>
+        <button type="submit" id="aggiungi">Aggiungi</button>
+      </form>
+
+      <div id="lista" class="idee-lista" aria-live="polite"><p class="muted">Caricamento…</p></div>
+    </section>
+
+    <article id="vista-scheda" class="idea-scheda" hidden></article>
+  </main>
+
+  <script src="js/auth.js?v=2"></script>
+  <script src="js/idee.js?v=1"></script>
+</body>
+</html>

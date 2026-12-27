@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Storia</title>
+  <link rel="stylesheet" href="css/style.css?v=7">
+  <link rel="stylesheet" href="css/storia.css?v=1">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/config.js"></script>
+</head>
+<body style="visibility:hidden">
+  <header class="top">
+    <a class="back" href="home.html">← Home</a>
+    <a class="avatar" href="profilo.html" aria-label="Il mio profilo"></a>
+  </header>
+
+  <main>
+    <h2>Le cause della seconda guerra mondiale</h2>
+    <p class="muted">Il video di ripasso e la linea del tempo, dal 1919 al 1939.</p>
+
+    <video class="st-video" controls playsinline preload="metadata" poster="media/storia/cause-ww2.jpg?v=1">
+      <source src="media/storia/cause-ww2.mp4?v=1" type="video/mp4">
+      <track kind="subtitles" srclang="it" label="Italiano" src="media/storia/cause-ww2.vtt?v=1">
+    </video>
+
+    <h3>Linea del tempo</h3>
+    <div class="st-anni" id="anni"></div>
+    <section class="tile st-scheda" aria-live="polite">
+      <div class="st-anno" id="anno"></div>
+      <h3 id="titolo"></h3>
+      <p id="testo"></p>
+      <p class="st-effetto" id="effetto"></p>
+    </section>
+    <div class="st-frecce">
+      <button type="button" class="ghost" id="prima">← Indietro</button>
+      <button type="button" class="ghost" id="dopo">Avanti →</button>
+    </div>
+
+    <details class="st-fonti">
+      <summary>Fonti delle fotografie del video</summary>
+      <ul id="fonti"></ul>
+      <p>Immagini da Wikimedia Commons, ritagliate e virate in seppia. Le foto Bundesarchiv sono con licenza <a href="https://creativecommons.org/licenses/by-sa/3.0/de/" target="_blank" rel="noopener">CC BY-SA 3.0 DE</a>. Voce narrante sintetica.</p>
+    </details>
+  </main>
+
+  <script src="js/auth.js?v=2"></script>
+  <script src="js/storia.js?v=1"></script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+/* Storia: video di ripasso e linea del tempo */
+.st-video { display: block; width: 100%; aspect-ratio: 16 / 9; margin: 16px 0 28px; background: #16140f; border-radius: var(--radius); }
+.st-anni { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.st-scheda { min-height: 210px; }
+.st-anno { font-family: var(--serif); font-weight: 600; font-size: 2.4rem; line-height: 1; color: var(--accent); }
+.st-scheda h3 { margin: 6px 0; }
+.st-scheda p { color: var(--text); font-size: 0.97rem; line-height: 1.6; }
+.st-scheda p.st-effetto { color: var(--muted); margin-top: 10px; }
+.st-frecce { display: flex; justify-content: space-between; gap: 12px; margin-top: 12px; }
+.st-fonti { margin-top: 28px; font-size: 0.85rem; color: var(--muted); line-height: 1.6; }
+.st-fonti summary { cursor: pointer; }
+.st-fonti a { color: var(--accent); }

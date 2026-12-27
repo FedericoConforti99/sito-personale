@@ -1,0 +1,7 @@
+/* Gioco: pagina di ingresso a Borgo Fuliggine */
+.gi-copertina { position: relative; display: block; margin: 16px 0 28px; border-radius: var(--radius); overflow: hidden; background: #16140f; }
+.gi-copertina img { display: block; width: 100%; height: auto; }
+.gi-copertina span { position: absolute; left: 20px; bottom: 20px; padding: 13px 26px; border-radius: 10px; background: var(--accent); color: #fff; font-weight: 600; }
+.gi-copertina:hover span { background: var(--accent-dark); }
+.gi-copertina:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+.gi-comandi td:first-child { font-weight: 600; white-space: nowrap; }

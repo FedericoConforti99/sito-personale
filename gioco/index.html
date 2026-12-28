@@ -91,7 +91,7 @@ kbd{font:700 14px/1 Grenze,Georgia,serif;border:1.5px solid currentColor;border-
 <script type="module">
 // Codice e immagini del gioco stanno nello spazio privato "gioco" di Supabase (Storage):
 // li può scaricare solo chi ha fatto l'accesso, senza sessione si torna alla pagina di login.
-const VERSIONE='d6de66dd2266abd558e42bc2fc1649fd';
+const VERSIONE='11b9282f7a05200b34b9a27380ce3e2d';
 const {SUPABASE_URL,SUPABASE_KEY}=window.APP_CONFIG,avviso=document.querySelector('#load');
 const db=window.supabase?.createClient(SUPABASE_URL,SUPABASE_KEY);
 const {data}=db?await db.auth.getSession():{data:{session:null}};
@@ -104,7 +104,7 @@ else try{
     for(;;){const {done,value}=await lettore.read();if(done)break;pezzi.push(value);quanto[nome]+=value.length;
       avviso.textContent=`Scarico il gioco… ${Math.min(100,Math.round(((quanto['gioco.js']||0)+(quanto['trame.bin']||0))/PESO*100))||0}%`}
     return new Blob(pezzi);
-  },PESO=13466473;
+  },PESO=13467154;
   const [codice,trame]=await Promise.all([scarica('gioco.js'),scarica('trame.bin')]);
   // trame.bin: 4 byte con la lunghezza dell'indice, indice [nome, tipo, byte], poi le immagini una dopo l'altra
   const n=new DataView(await trame.slice(0,4).arrayBuffer()).getUint32(0,true),indice=JSON.parse(await trame.slice(4,4+n).text());

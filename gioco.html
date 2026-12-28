@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Gioco: Borgo Fuliggine</title>
+  <title>Gioco: scegli la mappa</title>
   <link rel="stylesheet" href="css/style.css?v=7">
-  <link rel="stylesheet" href="css/gioco.css?v=1">
+  <link rel="stylesheet" href="css/gioco.css?v=2">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="js/config.js"></script>
 </head>
@@ -16,13 +16,21 @@
   </header>
 
   <main>
-    <h2>Borgo Fuliggine</h2>
+    <h2>Scegli la mappa</h2>
     <p class="muted">Battaglia a squadre contro il computer. Meglio da computer, con il mouse.</p>
 
-    <a class="gi-copertina" href="gioco/" target="_blank" rel="noopener">
-      <img src="media/gioco/borgo.jpg?v=1" alt="Una battaglia nella via principale della città" width="1280" height="720">
-      <span>Gioca</span>
-    </a>
+    <div class="gi-mappe">
+      <a class="gi-copertina" href="gioco/" target="_blank" rel="noopener">
+        <img src="media/gioco/borgo.jpg?v=1" alt="Una battaglia nella via principale della città" width="1280" height="720">
+        <span class="gi-nome"><strong>Borgo Fuliggine</strong> Città al tramonto, gira anche sui portatili</span>
+        <span class="gi-gioca">Gioca</span>
+      </a>
+      <a class="gi-copertina" href="gioco/porto/" target="_blank" rel="noopener">
+        <img src="media/gioco/porto.jpg?v=1" alt="Una battaglia in una strada del porto di notte" width="1280" height="720">
+        <span class="gi-nome"><strong>Porto Nebbia</strong> Porto di notte, molto realistico: serve un PC potente. Scarica 100 MB la prima volta</span>
+        <span class="gi-gioca">Gioca</span>
+      </a>
+    </div>
 
     <h3>Comandi</h3>
     <div class="table-wrap">
@@ -33,9 +41,11 @@
           <tr><td>Clic</td><td>Spara verso il pallino rosso</td></tr>
           <tr><td>Q o tasto destro</td><td>Mira</td></tr>
           <tr><td>1 e 2</td><td>Arma principale e pistola</td></tr>
-          <tr><td>Z</td><td>Zoom del mirino, 3× o 6×</td></tr>
+          <tr><td>R</td><td>Ricarica</td></tr>
+          <tr><td>Spazio</td><td>Salta</td></tr>
           <tr><td>C</td><td>In ginocchio</td></tr>
           <tr><td>P</td><td>Pausa e opzioni</td></tr>
+          <tr><td>M</td><td>Pianta della mappa, solo a Porto Nebbia</td></tr>
         </tbody>
       </table>
     </div>

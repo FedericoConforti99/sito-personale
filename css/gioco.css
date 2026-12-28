@@ -1,7 +1,10 @@
-/* Gioco: pagina di ingresso a Borgo Fuliggine */
-.gi-copertina { position: relative; display: block; margin: 16px 0 28px; border-radius: var(--radius); overflow: hidden; background: #16140f; }
+/* Gioco: scelta della mappa e comandi */
+.gi-mappe { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 20px; margin: 16px 0 28px; }
+.gi-copertina { display: flex; flex-direction: column; border-radius: var(--radius); overflow: hidden; background: #16140f; color: #fff; text-decoration: none; }
 .gi-copertina img { display: block; width: 100%; height: auto; }
-.gi-copertina span { position: absolute; left: 20px; bottom: 20px; padding: 13px 26px; border-radius: 10px; background: var(--accent); color: #fff; font-weight: 600; }
-.gi-copertina:hover span { background: var(--accent-dark); }
+.gi-nome { padding: 14px 18px; line-height: 1.4; }
+.gi-nome strong { display: block; font-size: 1.25em; }
+.gi-gioca { align-self: flex-start; margin: auto 18px 18px; padding: 11px 24px; border-radius: 10px; background: var(--accent); color: #fff; font-weight: 600; }
+.gi-copertina:hover .gi-gioca { background: var(--accent-dark); }
 .gi-copertina:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
 .gi-comandi td:first-child { font-weight: 600; white-space: nowrap; }

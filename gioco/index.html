@@ -15,6 +15,7 @@ body{background:#2b2a30;color:var(--ink);font:500 17px/1.4 Grenze,Georgia,serif;
 header{position:fixed;left:20px;top:14px;right:20px;pointer-events:none;text-shadow:0 1px 3px #000c,0 0 12px #0009}
 h1{font-size:clamp(30px,5vw,44px);line-height:1;margin:0;font-weight:700}
 #hint{margin:6px 0 0;max-width:25em}
+#life #ammo{grid-column:1/-1;justify-self:start;display:flex;align-items:baseline;gap:6px;margin:0;font-size:17px;line-height:1.2}#life #ammo b{font-size:24px;font-weight:700;line-height:1.2;margin:0;position:static}#life #ammo.low b{color:#ff8a70}#life #ammo span{font-size:17px}#rl{position:fixed;left:50%;top:calc(50% + 46px);transform:translateX(-50%);margin:0;font-size:20px;font-weight:700;text-shadow:0 1px 4px #000,0 0 2px #000;pointer-events:none;white-space:nowrap}
 .bar{position:fixed;left:0;right:0;bottom:14px;display:flex;flex-wrap:wrap;justify-content:center;gap:10px;padding:0 12px;pointer-events:none}
 .bar>div{display:flex;background:#0d090ee6;border-radius:10px;padding:4px;pointer-events:auto}
 button,select{font:inherit;font-weight:700;color:var(--ink);background:none;border:0;border-radius:7px;min-height:44px;padding:0 15px;cursor:pointer}
@@ -61,7 +62,7 @@ kbd{font:700 14px/1 Grenze,Georgia,serif;border:1.5px solid currentColor;border-
 <canvas id="c" tabindex="0" aria-label="Mappa 3D della città"></canvas>
 <canvas id="sc" aria-hidden="true"></canvas>
 <header><h1>Borgo Fuliggine</h1>
-  <div id="life" role="meter" aria-label="Vita" aria-valuemin="0" aria-valuemax="100"><strong id="name">Il Macchinista</strong><span>Vita</span><b id="hp">100</b><em id="loss" aria-hidden="true"></em><div><i></i></div><p id="weap"><span><kbd>1</kbd><b id="w1"></b></span><span><kbd>2</kbd><b id="w2">Pistola</b></span></p></div><p id="hint"></p></header>
+  <div id="life" role="meter" aria-label="Vita" aria-valuemin="0" aria-valuemax="100"><strong id="name">Il Macchinista</strong><span>Vita</span><b id="hp">100</b><em id="loss" aria-hidden="true"></em><div><i></i></div><p id="weap"><span><kbd>1</kbd><b id="w1"></b></span><span><kbd>2</kbd><b id="w2">Pistola</b></span></p><p id="ammo">Colpi <b>5</b> / <span>25</span></p></div><p id="hint"></p></header>
 <section id="test" hidden aria-label="Prova i danni">
   <label>Arma che ti colpisce<select id="arm"></select></label>
   <label>Distanza<select id="far"><option value="10">10 m</option><option value="30">30 m</option><option value="50">50 m</option><option value="100">100 m</option></select></label>
@@ -71,6 +72,7 @@ kbd{font:700 14px/1 Grenze,Georgia,serif;border:1.5px solid currentColor;border-
 <div id="score" aria-label="Vite rimaste alle squadre"><div><span class="s0">Rossi <b id="left0">30</b></span><span class="s1"><b id="left1">30</b> Azzurri</span></div><small id="mine"></small><ol id="feed"></ol></div>
 <p id="pre" hidden>Si comincia tra <b>3</b></p>
 <div id="cross" hidden aria-hidden="true"><i></i><i></i><i></i><i></i><b></b><span></span></div>
+<p id="rl" hidden></p>
 <div id="from" aria-hidden="true"><i></i></div>
 <div id="down" class="pop" role="alertdialog" aria-labelledby="dead" aria-describedby="by" hidden><div><h2 id="dead">Sei morto</h2><p id="by"></p><p id="wait">Rientri alla base tra <b>30</b> secondi</p><button id="rise">Rinasci subito</button></div></div>
 <div id="start" class="pop" role="dialog" aria-labelledby="st1" hidden><div><h2 id="st1">Opzioni della battaglia</h2><p id="note"></p><div id="opts"></div><button id="go">Inizia la partita</button><div class="low"><button id="shut">Chiudi <kbd>P</kbd></button><button id="quit" hidden>Esci dalla battaglia</button></div></div></div>
@@ -79,7 +81,7 @@ kbd{font:700 14px/1 Grenze,Georgia,serif;border:1.5px solid currentColor;border-
 <p id="say" role="status"></p>
 <div id="stick" aria-hidden="true"><i></i></div>
 <div class="bar">
-  <div id="moves" role="group" aria-label="Movimento"><button id="aim" aria-pressed="false">Mira <kbd>Q</kbd></button><button id="fire">Spara <kbd>Spazio</kbd></button><button id="gun" aria-pressed="false">Pistola <kbd>2</kbd></button><button id="zoom">Zoom 3× <kbd>Z</kbd></button><button id="kneel">In ginocchio <kbd>C</kbd></button><button id="try" aria-pressed="false" aria-controls="test">Prova i danni</button></div>
+  <div id="moves" role="group" aria-label="Movimento"><button id="aim" aria-pressed="false">Mira <kbd>Q</kbd></button><button id="fire">Spara <kbd>Spazio</kbd></button><button id="gun" aria-pressed="false">Pistola <kbd>2</kbd></button><button id="reload">Ricarica <kbd>R</kbd></button><button id="zoom">Zoom 3× <kbd>Z</kbd></button><button id="kneel">In ginocchio <kbd>C</kbd></button><button id="try" aria-pressed="false" aria-controls="test">Prova i danni</button></div>
   <div role="group" aria-label="Vista"><button id="battle">Battaglia</button><button id="menu">Opzioni <kbd>P</kbd></button><a id="sito" href="../gioco.html">← Sito</a><button data-v="alto">Dall'alto</button><button data-v="esplora">Esplora</button><select id="places" aria-label="Vai a un luogo"><option value="">Vai a…</option><option value="campanile">Campanile</option><option value="fossa">Fossa</option><option value="piazza">Piazza</option><option value="cimitero">Cimitero</option><option value="rossa">Base rossa</option><option value="azzurra">Base azzurra</option></select></div>
 </div>
 <div id="load">Costruisco la città…</div>
@@ -88,7 +90,7 @@ kbd{font:700 14px/1 Grenze,Georgia,serif;border:1.5px solid currentColor;border-
 <script type="module">
 // Codice e immagini del gioco stanno nello spazio privato "gioco" di Supabase (Storage):
 // li può scaricare solo chi ha fatto l'accesso, senza sessione si torna alla pagina di login.
-const VERSIONE='fdf0dfc1335a70282cef2e8fac089f66';
+const VERSIONE='ed5ec84cb6c4d68d2875a2420f47c9da';
 const {SUPABASE_URL,SUPABASE_KEY}=window.APP_CONFIG,avviso=document.querySelector('#load');
 const db=window.supabase?.createClient(SUPABASE_URL,SUPABASE_KEY);
 const {data}=db?await db.auth.getSession():{data:{session:null}};
@@ -101,7 +103,7 @@ else try{
     for(;;){const {done,value}=await lettore.read();if(done)break;pezzi.push(value);quanto[nome]+=value.length;
       avviso.textContent=`Scarico il gioco… ${Math.min(100,Math.round(((quanto['gioco.js']||0)+(quanto['trame.bin']||0))/PESO*100))||0}%`}
     return new Blob(pezzi);
-  },PESO=12002847;
+  },PESO=12011413;
   const [codice,trame]=await Promise.all([scarica('gioco.js'),scarica('trame.bin')]);
   // trame.bin: 4 byte con la lunghezza dell'indice, indice [nome, tipo, byte], poi le immagini una dopo l'altra
   const n=new DataView(await trame.slice(0,4).arrayBuffer()).getUint32(0,true),indice=JSON.parse(await trame.slice(4,4+n).text());

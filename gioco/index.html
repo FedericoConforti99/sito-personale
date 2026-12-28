@@ -83,15 +83,32 @@ kbd{font:700 14px/1 Grenze,Georgia,serif;border:1.5px solid currentColor;border-
   <div role="group" aria-label="Vista"><button id="battle">Battaglia</button><button id="menu">Opzioni <kbd>P</kbd></button><a id="sito" href="../gioco.html">← Sito</a><button data-v="alto">Dall'alto</button><button data-v="esplora">Esplora</button><select id="places" aria-label="Vai a un luogo"><option value="">Vai a…</option><option value="campanile">Campanile</option><option value="fossa">Fossa</option><option value="piazza">Piazza</option><option value="cimitero">Cimitero</option><option value="rossa">Base rossa</option><option value="azzurra">Base azzurra</option></select></div>
 </div>
 <div id="load">Costruisco la città…</div>
-<script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="../js/config.js"></script>
 <script type="module">
-// Il gioco parte solo con l'accesso fatto: senza sessione si torna alla pagina di login.
-const {SUPABASE_URL,SUPABASE_KEY}=window.APP_CONFIG;
+// Codice e immagini del gioco stanno nello spazio privato "gioco" di Supabase (Storage):
+// li può scaricare solo chi ha fatto l'accesso, senza sessione si torna alla pagina di login.
+const VERSIONE='fdf0dfc1335a70282cef2e8fac089f66';
+const {SUPABASE_URL,SUPABASE_KEY}=window.APP_CONFIG,avviso=document.querySelector('#load');
 const db=window.supabase?.createClient(SUPABASE_URL,SUPABASE_KEY);
 const {data}=db?await db.auth.getSession():{data:{session:null}};
-if(data.session)await import('./scena.js');else location.replace('../index.html');
+if(!data.session)location.replace('../index.html');
+else try{
+  const quanto={},scarica=async(nome)=>{
+    const r=await fetch(`${SUPABASE_URL}/storage/v1/object/authenticated/gioco/${VERSIONE}/${nome}`,{headers:{apikey:SUPABASE_KEY,Authorization:`Bearer ${data.session.access_token}`}});
+    if(!r.ok)throw new Error(`${nome}: ${r.status}`);
+    const pezzi=[],lettore=r.body.getReader();quanto[nome]=0;
+    for(;;){const {done,value}=await lettore.read();if(done)break;pezzi.push(value);quanto[nome]+=value.length;
+      avviso.textContent=`Scarico il gioco… ${Math.min(100,Math.round(((quanto['gioco.js']||0)+(quanto['trame.bin']||0))/PESO*100))||0}%`}
+    return new Blob(pezzi);
+  },PESO=12002847;
+  const [codice,trame]=await Promise.all([scarica('gioco.js'),scarica('trame.bin')]);
+  // trame.bin: 4 byte con la lunghezza dell'indice, indice [nome, tipo, byte], poi le immagini una dopo l'altra
+  const n=new DataView(await trame.slice(0,4).arrayBuffer()).getUint32(0,true),indice=JSON.parse(await trame.slice(4,4+n).text());
+  let da=4+n;window.TRAME={};
+  for(const [nome,tipo,byte] of indice){window.TRAME[nome]=URL.createObjectURL(trame.slice(da,da+byte,tipo));da+=byte}
+  await import(URL.createObjectURL(new Blob([codice],{type:'text/javascript'})));
+}catch(e){console.error(e);avviso.textContent='Non riesco a caricare il gioco. Ricarica la pagina o rifai l’accesso.'}
 </script>
 </body>
 </html>

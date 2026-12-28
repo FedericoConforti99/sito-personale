@@ -28,7 +28,7 @@ button[aria-pressed=true]{background:var(--ink);color:#16100f}
 @media(pointer:coarse){[data-view=esplora] #stick{display:block}}
 #sc{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;opacity:0}#say{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 kbd{font:700 14px/1 Grenze,Georgia,serif;border:1.5px solid currentColor;border-radius:4px;padding:2px 6px;white-space:nowrap}button kbd{margin-left:5px;opacity:.8}
-#hint span{display:flex;align-items:center;gap:8px;margin-top:5px}#fire,#zoom,.aim #try{display:none}.aim #fire,.aim #zoom{display:block}.aim #c{cursor:none}.aim #fire{background:var(--brass);color:#16100f}
+#hint span{display:flex;align-items:center;gap:8px;margin-top:5px}#fire,.aim #try{display:none}.aim #fire{display:block}.aim #c{cursor:none}.aim #fire{background:var(--brass);color:#16100f}
 .aim #test{display:none!important}@media(pointer:coarse){button kbd{display:none}}
 #life{display:none;position:relative;width:min(270px,62vw);grid-template-columns:auto 1fr;align-items:baseline;gap:0 10px}
 [data-view=esplora] #life{display:grid}[data-view=esplora] h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
@@ -48,7 +48,7 @@ kbd{font:700 14px/1 Grenze,Georgia,serif;border:1.5px solid currentColor;border-
 #from{position:fixed;left:50%;top:50%;width:0;height:0;opacity:0;pointer-events:none}#from i{position:absolute;left:-70px;top:-190px;width:140px;height:26px;border-top:9px solid #ff4a38;border-radius:50%}#from.go{animation:loss 1.2s ease-out}
 #cross{position:fixed;left:50%;top:50%;pointer-events:none;--g:6px}#cross[hidden]{display:none}#cross i{position:absolute;background:#fff;box-shadow:0 0 0 1px #000a}#cross i:nth-child(-n+2){width:2px;height:10px;left:-1px}#cross i:nth-child(1){bottom:var(--g)}#cross i:nth-child(2){top:var(--g)}#cross i:nth-child(n+3){width:10px;height:2px;top:-1px}#cross i:nth-child(3){right:var(--g)}#cross i:nth-child(4){left:var(--g)}
 #cross b{position:absolute;width:26px;height:26px;left:-13px;top:-13px;opacity:0;background:linear-gradient(45deg,#0000 46%,#ff5a45 46% 54%,#0000 54%),linear-gradient(-45deg,#0000 46%,#ff5a45 46% 54%,#0000 54%)}#cross span{position:absolute;top:34px;left:0;transform:translateX(-50%);white-space:nowrap;font-weight:700;opacity:0;text-shadow:0 1px 3px #000}#cross.hit b{animation:loss .35s}#cross.hit span{animation:loss 1.2s}
-#opts small{display:block;font-size:14px;font-weight:500;line-height:1.15}body:not(.scope) #zoom{display:none!important}[data-view=esplora] #fire{display:block}
+#opts small{display:block;font-size:14px;font-weight:500;line-height:1.15}[data-view=esplora] #fire{display:block}
 #weap{grid-column:1/-1;display:flex;gap:14px;margin:8px 0 2px;white-space:nowrap}#life #weap span{display:flex;align-items:center;gap:6px;font-size:17px;opacity:.6}#life #weap .on{opacity:1;color:var(--brass)}
 .play,.play *{cursor:none!important}.play .bar>div{pointer-events:none}#cross.dot i{display:none}#cross.dot::before{content:"";position:absolute;width:7px;height:7px;left:-3.5px;top:-3.5px;border-radius:50%;background:#ff2a1c;box-shadow:0 0 0 1.5px #0009,0 0 7px #ff2a1c}
 #pre{position:fixed;left:0;right:0;top:26%;margin:0;text-align:center;font-size:30px;font-weight:700;text-shadow:0 2px 8px #000;pointer-events:none}#pre b{display:block;font-size:110px;line-height:1;font-variant-numeric:tabular-nums}#pre[hidden]{display:none}
@@ -82,7 +82,7 @@ kbd{font:700 14px/1 Grenze,Georgia,serif;border:1.5px solid currentColor;border-
 <p id="say" role="status"></p>
 <div id="stick" aria-hidden="true"><i></i></div>
 <div class="bar">
-  <div id="moves" role="group" aria-label="Movimento"><button id="aim" aria-pressed="false">Mira <kbd>Q</kbd></button><button id="fire">Spara <kbd>F</kbd></button><button id="gun" aria-pressed="false">Pistola <kbd>2</kbd></button><button id="reload">Ricarica <kbd>R</kbd></button><button id="zoom">Zoom 3× <kbd>Z</kbd></button><button id="jump">Salta <kbd>Spazio</kbd></button><button id="kneel">In ginocchio <kbd>C</kbd></button><button id="try" aria-pressed="false" aria-controls="test">Prova i danni</button></div>
+  <div id="moves" role="group" aria-label="Movimento"><button id="aim" aria-pressed="false">Mira <kbd>Q</kbd></button><button id="fire">Spara <kbd>F</kbd></button><button id="gun" aria-pressed="false">Pistola <kbd>2</kbd></button><button id="reload">Ricarica <kbd>R</kbd></button><button id="jump">Salta <kbd>Spazio</kbd></button><button id="kneel">In ginocchio <kbd>C</kbd></button><button id="try" aria-pressed="false" aria-controls="test">Prova i danni</button></div>
   <div role="group" aria-label="Vista"><button id="battle">Battaglia</button><button id="menu">Opzioni <kbd>P</kbd></button><a id="sito" href="../gioco.html">← Sito</a><button data-v="alto">Dall'alto</button><button data-v="esplora">Esplora</button><select id="places" aria-label="Vai a un luogo"><option value="">Vai a…</option><option value="campanile">Campanile</option><option value="fossa">Fossa</option><option value="piazza">Piazza</option><option value="cimitero">Cimitero</option><option value="rossa">Base rossa</option><option value="azzurra">Base azzurra</option></select></div>
 </div>
 <div id="load">Costruisco la città…</div>
@@ -91,7 +91,7 @@ kbd{font:700 14px/1 Grenze,Georgia,serif;border:1.5px solid currentColor;border-
 <script type="module">
 // Codice e immagini del gioco stanno nello spazio privato "gioco" di Supabase (Storage):
 // li può scaricare solo chi ha fatto l'accesso, senza sessione si torna alla pagina di login.
-const VERSIONE='f861863bdd2edad3d24e96dadd43c5b2';
+const VERSIONE='01a6dde44c08552ef952da76b5eb227d';
 const {SUPABASE_URL,SUPABASE_KEY}=window.APP_CONFIG,avviso=document.querySelector('#load');
 const db=window.supabase?.createClient(SUPABASE_URL,SUPABASE_KEY);
 const {data}=db?await db.auth.getSession():{data:{session:null}};
@@ -104,7 +104,7 @@ else try{
     for(;;){const {done,value}=await lettore.read();if(done)break;pezzi.push(value);quanto[nome]+=value.length;
       avviso.textContent=`Scarico il gioco… ${Math.min(100,Math.round(((quanto['gioco.js']||0)+(quanto['trame.bin']||0))/PESO*100))||0}%`}
     return new Blob(pezzi);
-  },PESO=12020719;
+  },PESO=12023349;
   const [codice,trame]=await Promise.all([scarica('gioco.js'),scarica('trame.bin')]);
   // trame.bin: 4 byte con la lunghezza dell'indice, indice [nome, tipo, byte], poi le immagini una dopo l'altra
   const n=new DataView(await trame.slice(0,4).arrayBuffer()).getUint32(0,true),indice=JSON.parse(await trame.slice(4,4+n).text());

@@ -62,7 +62,7 @@ kbd{font:700 14px/1 Grenze,Georgia,serif;border:1.5px solid currentColor;border-
 <canvas id="c" tabindex="0" aria-label="Mappa 3D della città"></canvas>
 <canvas id="sc" aria-hidden="true"></canvas>
 <header><h1>Borgo Fuliggine</h1>
-  <div id="life" role="meter" aria-label="Vita" aria-valuemin="0" aria-valuemax="100"><strong id="name">Il Macchinista</strong><span>Vita</span><b id="hp">100</b><em id="loss" aria-hidden="true"></em><div><i></i></div><p id="weap"><span><kbd>1</kbd><b id="w1"></b></span><span><kbd>2</kbd><b id="w2">Pistola</b></span></p><p id="ammo">Colpi <b>5</b> / <span>25</span></p></div><p id="hint"></p></header>
+  <div id="life" role="meter" aria-label="Vita" aria-valuemin="0" aria-valuemax="100"><strong id="name">Il Macchinista</strong><span>Vita</span><b id="hp">100</b><em id="loss" aria-hidden="true"></em><div><i></i></div><p id="weap"><span><kbd>1</kbd><b id="w1"></b></span><span><kbd>2</kbd><b id="w2">Pistola</b></span></p><p id="ammo">Colpi <b>5</b> / <span>5</span></p></div><p id="hint"></p></header>
 <section id="test" hidden aria-label="Prova i danni">
   <label>Arma che ti colpisce<select id="arm"></select></label>
   <label>Distanza<select id="far"><option value="10">10 m</option><option value="30">30 m</option><option value="50">50 m</option><option value="100">100 m</option></select></label>
@@ -90,7 +90,7 @@ kbd{font:700 14px/1 Grenze,Georgia,serif;border:1.5px solid currentColor;border-
 <script type="module">
 // Codice e immagini del gioco stanno nello spazio privato "gioco" di Supabase (Storage):
 // li può scaricare solo chi ha fatto l'accesso, senza sessione si torna alla pagina di login.
-const VERSIONE='ed5ec84cb6c4d68d2875a2420f47c9da';
+const VERSIONE='96ff71117e80a6b361931fd0c21e6c44';
 const {SUPABASE_URL,SUPABASE_KEY}=window.APP_CONFIG,avviso=document.querySelector('#load');
 const db=window.supabase?.createClient(SUPABASE_URL,SUPABASE_KEY);
 const {data}=db?await db.auth.getSession():{data:{session:null}};
@@ -103,7 +103,7 @@ else try{
     for(;;){const {done,value}=await lettore.read();if(done)break;pezzi.push(value);quanto[nome]+=value.length;
       avviso.textContent=`Scarico il gioco… ${Math.min(100,Math.round(((quanto['gioco.js']||0)+(quanto['trame.bin']||0))/PESO*100))||0}%`}
     return new Blob(pezzi);
-  },PESO=12011413;
+  },PESO=12010429;
   const [codice,trame]=await Promise.all([scarica('gioco.js'),scarica('trame.bin')]);
   // trame.bin: 4 byte con la lunghezza dell'indice, indice [nome, tipo, byte], poi le immagini una dopo l'altra
   const n=new DataView(await trame.slice(0,4).arrayBuffer()).getUint32(0,true),indice=JSON.parse(await trame.slice(4,4+n).text());

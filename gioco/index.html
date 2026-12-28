@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Borgo Fuliggine</title>
-<meta name="description" content="Sparatutto 3D in terza persona in una città steampunk: rossi contro azzurri.">
+<meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grenze:wght@500;700&display=swap">
 <style>
@@ -84,6 +84,14 @@ kbd{font:700 14px/1 Grenze,Georgia,serif;border:1.5px solid currentColor;border-
 </div>
 <div id="load">Costruisco la città…</div>
 <script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
-<script type="module" src="./scena.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="../js/config.js"></script>
+<script type="module">
+// Il gioco parte solo con l'accesso fatto: senza sessione si torna alla pagina di login.
+const {SUPABASE_URL,SUPABASE_KEY}=window.APP_CONFIG;
+const db=window.supabase?.createClient(SUPABASE_URL,SUPABASE_KEY);
+const {data}=db?await db.auth.getSession():{data:{session:null}};
+if(data.session)await import('./scena.js');else location.replace('../index.html');
+</script>
 </body>
 </html>

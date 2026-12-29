@@ -93,17 +93,17 @@ kbd{font:700 14px/1 Grenze,Georgia,serif;border:1.5px solid currentColor;border-
 <script type="module">
 // Codice e immagini di Porto Nebbia stanno nello spazio privato "gioco" di Supabase (Storage):
 // li può scaricare solo chi ha fatto l'accesso, senza sessione si torna alla pagina di login.
-const VERSIONE='57cc59ca28fddc76f16e24e756ad128b',PESI={"gioco.js":1170233,"dati-1.bin":20861810,"dati-2.bin":24785368,"dati-3.bin":24642402,"dati-4.bin":25151174,"dati-5.bin":5122719};
+const VERSIONE='2516097f43312c90ed10683e6ec04d26',DATI='57cc59ca28fddc76f16e24e756ad128b',PESI={"gioco.js":1185724,"dati-1.bin":20861810,"dati-2.bin":24785368,"dati-3.bin":24642402,"dati-4.bin":25151174,"dati-5.bin":5122719};
 const {SUPABASE_URL,SUPABASE_KEY}=window.APP_CONFIG,barra=document.querySelector('#barra'),quanto=document.querySelector('#quanto');
 const db=window.supabase?.createClient(SUPABASE_URL,SUPABASE_KEY);
 const {data}=db?await db.auth.getSession():{data:{session:null}};
 if(!data.session)location.replace('../../index.html');
 else try{
   // la copia resta nel browser: dalla seconda volta non si riscarica nulla finché la versione è la stessa
-  const DEPOSITO='porto-nebbia-'+VERSIONE,copia=await(async()=>{for(const k of await caches.keys())if(k.startsWith('porto-nebbia-')&&k!==DEPOSITO)await caches.delete(k);return caches.open(DEPOSITO)})().catch(()=>null);
+  const DEPOSITO='porto-nebbia-'+DATI,copia=await(async()=>{for(const k of await caches.keys())if(k.startsWith('porto-nebbia-')&&k!==DEPOSITO)await caches.delete(k);return caches.open(DEPOSITO)})().catch(()=>null);
   const presi={},tot=Object.values(PESI).reduce((a,b)=>a+b,0),mostra=()=>{const n=Object.values(presi).reduce((a,b)=>a+b,0);barra.style.width=n/tot*100+'%';quanto.textContent=`Scarico la mappa: ${Math.round(n/1e6)} di ${Math.round(tot/1e6)} MB`};
   const scarica=async nome=>{
-    const u=`${SUPABASE_URL}/storage/v1/object/authenticated/gioco/${VERSIONE}/${nome}`,qui=await copia?.match(u).catch(()=>null);
+    const u=`${SUPABASE_URL}/storage/v1/object/authenticated/gioco/${nome=='gioco.js'?VERSIONE:DATI}/${nome}`,qui=await copia?.match(u).catch(()=>null);
     if(qui){const b=await qui.blob();if(b.size===PESI[nome]){presi[nome]=b.size;mostra();return b}}
     for(let volta=0;;volta++)try{
       const {data:{session}}=await db.auth.getSession(),r=await fetch(u,{headers:{apikey:SUPABASE_KEY,Authorization:`Bearer ${session.access_token}`}});

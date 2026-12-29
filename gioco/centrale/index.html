@@ -47,7 +47,7 @@ kbd{font:700 14px/1 Grenze,Georgia,serif;border:1.5px solid currentColor;border-
 #cross{position:fixed;left:50%;top:50%;pointer-events:none;--g:6px}#cross[hidden]{display:none}#cross i{position:absolute;background:#fff;box-shadow:0 0 0 1px #000a}#cross i:nth-child(-n+2){width:2px;height:10px;left:-1px}#cross i:nth-child(1){bottom:var(--g)}#cross i:nth-child(2){top:var(--g)}#cross i:nth-child(n+3){width:10px;height:2px;top:-1px}#cross i:nth-child(3){right:var(--g)}#cross i:nth-child(4){left:var(--g)}
 #cross b{position:absolute;width:26px;height:26px;left:-13px;top:-13px;opacity:0;background:linear-gradient(45deg,#0000 46%,#ff5a45 46% 54%,#0000 54%),linear-gradient(-45deg,#0000 46%,#ff5a45 46% 54%,#0000 54%)}#cross span{position:absolute;top:34px;left:0;transform:translateX(-50%);white-space:nowrap;font-weight:700;opacity:0;text-shadow:0 1px 3px #000}#cross.hit b{animation:loss .35s}#cross.hit span{animation:loss 1.2s}
 #opts small{display:block;font-size:14px;font-weight:500;line-height:1.15}.match #fire{display:block}
-#weap{grid-column:1/-1;display:flex;gap:14px;margin:8px 0 2px;white-space:nowrap}#life #weap span{display:flex;align-items:center;gap:6px;font-size:17px;opacity:.6}#life #weap .on{opacity:1;color:var(--brass)}
+#weap{grid-column:1/-1;display:flex;gap:14px;margin:8px 0 2px;white-space:nowrap}#life #weap span{display:flex;align-items:center;gap:6px;font-size:17px;opacity:.6}#life #weap .on{opacity:1;color:var(--brass)}#r0{margin-left:10px;font-size:16px;font-weight:700;color:#ffd27a;white-space:nowrap}
 .play,.play *{cursor:none!important}.play .bar>div{pointer-events:none}#cross.dot i{display:none}#cross.dot::before{content:"";position:absolute;width:7px;height:7px;left:-3.5px;top:-3.5px;border-radius:50%;background:#ff2a1c;box-shadow:0 0 0 1.5px #0009,0 0 7px #ff2a1c}
 #pre{position:fixed;left:0;right:0;top:26%;margin:0;text-align:center;font-size:30px;font-weight:700;text-shadow:0 2px 8px #000;pointer-events:none}#pre b{display:block;font-size:110px;line-height:1;font-variant-numeric:tabular-nums}#pre[hidden]{display:none}
 #wait2{position:fixed;inset:0;margin:0;display:grid;place-items:center;font-size:24px;background:#0d090e99;z-index:6}#wait2[hidden]{display:none}
@@ -67,7 +67,7 @@ kbd{font:700 14px/1 Grenze,Georgia,serif;border:1.5px solid currentColor;border-
 <canvas id="c" tabindex="0" aria-label="Centrale Valcupa di notte"></canvas>
 <canvas id="sc" aria-hidden="true"></canvas>
 <header>
-  <div id="life" role="meter" aria-label="Vita" aria-valuemin="0" aria-valuemax="100"><strong id="name">Il Macchinista</strong><span>Vita</span><b id="hp">100</b><em id="loss" aria-hidden="true"></em><div><i></i></div><p id="weap"><span><kbd>1</kbd><b id="w1"></b></span><span><kbd>2</kbd><b id="w2">Pistola</b></span></p><p id="safe" hidden>Nella tua base: sei al sicuro</p><p id="ammo">Colpi <b>5</b> / <span>5</span></p></div><div id="hint"></div></header>
+  <div id="life" role="meter" aria-label="Vita" aria-valuemin="0" aria-valuemax="100"><strong id="name">Il Macchinista</strong><span>Vita</span><b id="hp">100</b><em id="loss" aria-hidden="true"></em><div><i></i></div><p id="weap"><span><kbd>1</kbd><b id="w1"></b></span><span><kbd>2</kbd><b id="w2">Pistola</b></span></p><p id="safe" hidden>Nella tua base: sei al sicuro</p><p id="ammo">Colpi <b>5</b> / <span>5</span> <small id="r0"></small></p></div><div id="hint"></div></header>
 <div id="fps" aria-hidden="true" hidden><b></b> fotogrammi al secondo<span></span><small></small></div>
 <div id="score" aria-label="Vite rimaste alle squadre"><div><span class="s0">Rossi <b id="left0">30</b></span><span class="s1"><b id="left1">30</b> Azzurri</span></div><small id="mine"></small><ol id="feed"></ol></div>
 <p id="pre" hidden>Si comincia tra <b>3</b></p>
@@ -85,7 +85,7 @@ kbd{font:700 14px/1 Grenze,Georgia,serif;border:1.5px solid currentColor;border-
 <div id="stick" aria-hidden="true"><i></i></div>
 <div class="bar">
   <div id="moves" role="group" aria-label="Movimento"><button id="aim" aria-pressed="false">Mira <kbd>Q</kbd></button><button id="fire">Spara <kbd>F</kbd></button><button id="gun" aria-pressed="false">Pistola <kbd>2</kbd></button><button id="reload">Ricarica <kbd>R</kbd></button></div>
-  <div role="group" aria-label="Altro"><button id="jump">Salta o scavalca <kbd>Spazio</kbd></button><button id="kneel" aria-pressed="false">In ginocchio <kbd>C</kbd></button><button id="mappa">Mappa <kbd>M</kbd></button><button id="menu">Opzioni <kbd>P</kbd></button></div>
+  <div role="group" aria-label="Altro"><button id="jump">Salta o scavalca <kbd>Spazio</kbd></button><button id="kneel" aria-pressed="false">Accovacciati <kbd>C</kbd></button><button id="mappa">Mappa <kbd>M</kbd></button><button id="menu">Opzioni <kbd>P</kbd></button></div>
 </div>
 <div id="via"><a id="sito" href="../../gioco.html">← Scegli la mappa</a><h1>Centrale Valcupa</h1><p>Combatti contro i soldati guidati dal computer, oppure gira per la centrale da solo.</p><div id="carica"><div><i id="barra"></i></div><span id="quanto">Carico la mappa</span></div><div id="scelta" hidden><button id="entra">Battaglia</button><button id="esplora">Esplora da solo</button></div><small id="fonti">Movimenti: CMU Graphics Lab Motion Capture Database (mocap.cs.cmu.edu), creato con fondi NSF EIA-0196217, e Universal Animation Library 2 di Quaternius.</small></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -93,7 +93,7 @@ kbd{font:700 14px/1 Grenze,Georgia,serif;border:1.5px solid currentColor;border-
 <script type="module">
 // Codice e immagini di Centrale Valcupa stanno nello spazio privato "gioco" di Supabase (Storage):
 // li può scaricare solo chi ha fatto l'accesso, senza sessione si torna alla pagina di login.
-const VERSIONE='cb10558a4ce4a312b11bf048999ad8c6',DATI='cb10558a4ce4a312b11bf048999ad8c6',PESI={"gioco.js":1207640,"dati-1.bin":21817909,"dati-2.bin":10744197,"dati-3.bin":25289104,"dati-4.bin":23769171,"dati-5.bin":3632325};
+const VERSIONE='a520a3b612eb06a27eb895ec851911d0',DATI='cb10558a4ce4a312b11bf048999ad8c6',PESI={"gioco.js":1223514,"dati-1.bin":21817909,"dati-2.bin":10744197,"dati-3.bin":25289104,"dati-4.bin":23769171,"dati-5.bin":3632325};
 const {SUPABASE_URL,SUPABASE_KEY}=window.APP_CONFIG,barra=document.querySelector('#barra'),quanto=document.querySelector('#quanto');
 const db=window.supabase?.createClient(SUPABASE_URL,SUPABASE_KEY);
 const {data}=db?await db.auth.getSession():{data:{session:null}};

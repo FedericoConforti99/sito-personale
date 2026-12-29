@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Concorsi a premi</title>
   <link rel="stylesheet" href="css/style.css?v=6">
-  <link rel="stylesheet" href="css/concorsi.css?v=1">
+  <link rel="stylesheet" href="css/concorsi.css?v=2">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="js/config.js"></script>
 </head>
@@ -17,7 +17,7 @@
 
   <main>
     <h2>Concorsi a premi</h2>
-    <p class="muted">Concorsi ancora aperti, dal più vicino alla scadenza. Quelli scaduti spariscono da soli.</p>
+    <p class="muted">Concorsi ancora aperti, dal più vicino alla scadenza. Quelli scaduti restano in fondo, disattivati.</p>
 
     <details class="tile dati" id="dati">
       <summary>I miei dati</summary>
@@ -60,9 +60,15 @@
     <div id="lista" class="lista-offerte" aria-live="polite">
       <p class="muted">Caricamento dei concorsi…</p>
     </div>
+
+    <section id="scaduti" aria-labelledby="scaduti-titolo" hidden>
+      <h3 id="scaduti-titolo">Scaduti</h3>
+      <p class="muted">Non si può più partecipare.</p>
+      <div id="lista-scaduti" class="lista-offerte"></div>
+    </section>
   </main>
 
   <script src="js/auth.js?v=2"></script>
-  <script src="js/concorsi.js?v=1"></script>
+  <script src="js/concorsi.js?v=2"></script>
 </body>
 </html>

@@ -20,3 +20,11 @@ button.dato:hover { background: #faf5ee; }
 .concorso .vai { background: var(--accent); color: #fff; }
 .concorso .vai:hover { background: var(--accent-dark); }
 .concorso .segna[aria-pressed="true"] { background: #e3eadb; color: #4f6b3a; border-color: #cfdac2; }
+
+/* Scaduti: grigi e senza azioni, si capisce subito che sono chiusi */
+#scaduti { margin-top: 34px; padding-top: 22px; border-top: 1px solid var(--line); }
+#scaduti > h3 { margin: 0 0 4px; font-size: 1.5rem; }
+.concorso.scaduto { background: #efebe4; border-style: dashed; box-shadow: none; cursor: not-allowed; }
+.concorso.scaduto h3, .concorso.scaduto .vantaggio, .concorso.scaduto .piede, .concorso.scaduto .negozio { color: #746a5d !important; }
+.concorso.scaduto h3 { text-decoration: line-through; text-decoration-thickness: 1px; }
+.concorso.scaduto .bollo-scaduto { background: #746a5d; color: #fff; }

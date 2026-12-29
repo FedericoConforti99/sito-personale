@@ -23,6 +23,7 @@ const giorniA = (iso) => Math.round((new Date(iso + "T00:00:00") - new Date(oggi
 
 // Nei concorsi giornalieri il segno vale solo per oggi: domani si può rigiocare
 const fatto = (c) => c.frequenza === "giornaliera" ? c.partecipato_il === oggi() : !!c.partecipato_il;
+const scaduto = (c) => c.scadenza < oggi();
 const nonAperto = (c) => !!c.inizio && c.inizio > oggi();
 
 function scadenzaTesto(c) {
@@ -57,16 +58,34 @@ function scheda(c) {
     </article>`;
 }
 
+// Concorso scaduto: solo un promemoria, senza dettagli, link o bottoni
+function schedaScaduta(c) {
+  return `
+    <article class="tile offerta concorso scaduto">
+      <div class="testa">
+        <span class="tipo-offerta bollo-scaduto">Scaduto</span>
+        ${c.promotore ? `<span class="negozio">${esc(c.promotore)}</span>` : ""}
+      </div>
+      <h3>${esc(c.titolo)}</h3>
+      <p class="vantaggio">${esc(c.premio)}</p>
+      <div class="piede"><span>Scaduto il ${fmtData(c.scadenza)}</span>${c.partecipato_il ? "<span>✓ Avevi partecipato</span>" : ""}</div>
+    </article>`;
+}
+
 function render() {
   document.querySelectorAll("#filtro button").forEach((b) => {
     const on = b.dataset.f === filtro;
     b.classList.toggle("active", on);
     b.setAttribute("aria-pressed", on);
   });
-  const validi = concorsi.filter((c) => c.scadenza >= oggi());
+  const validi = concorsi.filter((c) => !scaduto(c));
+  // Gli scaduti stanno in fondo, dal più recente
+  const passati = concorsi.filter((c) => scaduto(c) && (filtro !== "partecipati" || c.partecipato_il)).reverse();
   const lista = filtro === "tutti" ? validi : validi.filter((c) => fatto(c) === (filtro === "partecipati"));
   const vuoto = { da_fare: "Nessun concorso da fare al momento.", partecipati: "Non hai ancora segnato nessun concorso.", tutti: "Nessun concorso aperto al momento." };
   $("lista").innerHTML = lista.length ? lista.map(scheda).join("") : `<p class="muted vuoto">${vuoto[filtro]}</p>`;
+  $("scaduti").hidden = !passati.length;
+  $("lista-scaduti").innerHTML = passati.map(schedaScaduta).join("");
 }
 
 // ---- I miei dati ----
@@ -147,7 +166,6 @@ $("lista").addEventListener("click", async (e) => {
   const [elenco, personali] = await Promise.all([
     db.from("concorsi")
       .select("id, titolo, promotore, premio, come_partecipare, requisiti, url, regolamento_url, frequenza, inizio, scadenza, partecipato_il")
-      .gte("scadenza", oggi())
       .order("scadenza").order("titolo"),
     db.from("dati_personali").select("*").maybeSingle(),
   ]);

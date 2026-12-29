@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bandi comunali</title>
+  <link rel="stylesheet" href="css/style.css?v=6">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/config.js"></script>
+</head>
+<body style="visibility:hidden">
+  <header class="top">
+    <a class="back" href="home.html">← Home</a>
+    <a class="avatar" href="profilo.html" aria-label="Il mio profilo"></a>
+  </header>
+
+  <main>
+    <h2>Bandi comunali</h2>
+    <p class="muted">Gare per servizi sociali ed educativi nei comuni lombardi ancora aperte. Dati presi da un aggregatore: controlla sempre sui documenti ufficiali.</p>
+    <p class="error" id="load-error" role="alert"></p>
+    <div id="lista" class="lista-offerte" aria-live="polite">
+      <p class="muted">Caricamento dei bandi…</p>
+    </div>
+  </main>
+
+  <script src="js/auth.js?v=2"></script>
+  <script src="js/bandi.js?v=1"></script>
+</body>
+</html>

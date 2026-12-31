@@ -63,12 +63,12 @@ kbd{font:700 14px/1 Grenze,Georgia,serif;border:1.5px solid currentColor;border-
 #fonti{display:block;margin-top:14px;font-size:14px;opacity:.7}#carica{max-width:420px}#carica div{height:8px;background:#ffffff22;border-radius:4px;overflow:hidden}#barra{display:block;height:100%;width:0;background:var(--brass)}
 #fps{position:fixed;right:16px;top:12px;text-align:right;text-shadow:0 1px 4px #000;pointer-events:none}#fps b{font-size:34px;line-height:1;font-variant-numeric:tabular-nums}#fps span,#fps small{display:block;font-size:15px;line-height:1.25}
 #avviso{position:fixed;left:50%;top:22%;transform:translateX(-50%);background:#0d090ee6;padding:12px 22px;border-radius:8px;font-size:22px;text-align:center;max-width:calc(100vw - 32px);pointer-events:none;z-index:4}
-#cambio{position:fixed;inset:0;z-index:4;display:grid;place-content:center;gap:6px;text-align:center;background:#0d090e99;padding:20px;pointer-events:none}#cambio b{font-size:44px;line-height:1.05}#cambio p{margin:0;font-size:22px;max-width:32em}
 #pianta{position:fixed;right:16px;bottom:16px;width:min(46vw,640px,calc(106vh - 180px));aspect-ratio:160/150;border-radius:8px;overflow:hidden;box-shadow:0 4px 30px #000c;pointer-events:none}#pianta img{display:block;width:100%;height:100%}#io{position:absolute;width:26px;height:26px}
 .bar{display:none}.on .bar{display:flex}.play .bar{display:none}@media(pointer:coarse){.on .bar{display:flex!important}}.acqua :is(#aim,#fire,#gun,#reload,#jump,#kneel){display:none}
 @media(max-width:900px){#fps{top:auto;bottom:12px}}
 .seduto #weap,.seduto #ammo,.seduto #abi{display:none!important}
 .match header::before{content:"";position:absolute;z-index:-1;left:-20px;top:-14px;width:420px;height:470px;background:radial-gradient(ellipse at 0 0,#0e0b10a8,#0e0b1070 45%,transparent 72%)}
+#score #zone{gap:5px}#score #zone span{width:29px;height:27px}#score #zone b{font-size:16px!important}#score #zone span:nth-child(3n+1):not(:first-child){margin-left:9px}#pianta u{position:absolute;box-sizing:border-box;opacity:.36;border:2px solid #fff;text-decoration:none}#pianta u.lotta,#bersagli .lotta b{animation:lotta .7s infinite}@media(prefers-reduced-motion:reduce){#pianta u.lotta,#bersagli .lotta b{animation:none;border-color:#ffb02e}}#bersagli b{width:28px;height:28px;font-size:17px;margin:auto}
 #sito{display:inline-flex;align-items:center;min-height:44px;font-weight:700;color:var(--ink);text-decoration:none}#sito:hover{text-decoration:underline}#sito:focus-visible{outline:3px solid var(--brass)}
 </style>
 </head>
@@ -78,13 +78,13 @@ kbd{font:700 14px/1 Grenze,Georgia,serif;border:1.5px solid currentColor;border-
 <header>
   <div id="life" role="meter" aria-label="Vita" aria-valuemin="0" aria-valuemax="100"><strong id="name">Il Macchinista</strong><span>Vita</span><b id="hp">100</b><em id="loss" aria-hidden="true"></em><div><i></i></div><p id="weap"><span><kbd>1</kbd><b id="w1"></b></span><span><kbd>2</kbd><b id="w2">Pistola</b></span></p><p id="safe" hidden>Nella tua base: sei al sicuro</p><p id="ammo">Colpi <b>5</b> / <span>5</span> <small id="r0"></small></p></div><div id="hint"></div></header>
 <div id="fps" aria-hidden="true" hidden><b></b> fotogrammi al secondo<span></span><small></small></div>
-<div id="score" aria-label="Vite rimaste alle squadre"><div><span class="s0">Rossi <b id="left0">30</b></span><span class="s1"><b id="left1">30</b> Azzurri</span></div><small id="mine"></small><div id="zone" hidden></div><ol id="feed"></ol></div>
+<div id="score" aria-label="Punteggio delle squadre"><div><span class="s0">Rossi <b id="left0">30</b></span><span class="s1"><b id="left1">30</b> Azzurri</span></div><small id="mine"></small><div id="zone" hidden></div><ol id="feed"></ol></div>
 <p id="pre" hidden>Si comincia tra <b>3</b></p>
 <div id="cross" hidden aria-hidden="true"><i></i><i></i><i></i><i></i><b></b><span></span></div>
 <p id="rl" hidden></p>
 <div id="zona" role="alert" hidden><span>Zona della base nemica: esci entro</span><b>10</b></div>
 <div id="from" aria-hidden="true"><i></i></div>
-<div id="cambio" role="status" hidden><b></b><p></p></div>
+
 <div id="avviso" role="status" hidden></div>
 <div id="pianta" hidden><img alt="Pianta di Forte Cima Brina vista dall'alto"><svg id="io" viewBox="-12 -12 24 24" aria-hidden="true"><path d="M0-11 8 9 0 4-8 9Z" fill="#ffd766" stroke="#0b1016" stroke-width="2" stroke-linejoin="round"/></svg></div>
 <div id="down" class="pop" role="alertdialog" aria-labelledby="dead" aria-describedby="by" hidden><div><h2 id="dead">Sei morto</h2><p id="by"></p><p id="wait">Rientri tra <b>30</b> secondi</p></div></div>
@@ -97,13 +97,13 @@ kbd{font:700 14px/1 Grenze,Georgia,serif;border:1.5px solid currentColor;border-
   <div id="moves" role="group" aria-label="Movimento"><button id="aim" aria-pressed="false">Mira <kbd>Q</kbd></button><button id="fire">Spara <kbd>F</kbd></button><button id="gun" aria-pressed="false">Pistola <kbd>2</kbd></button><button id="reload">Ricarica <kbd>R</kbd></button></div>
   <div role="group" aria-label="Altro"><button id="jump">Salta o scavalca <kbd>Spazio</kbd></button><button id="kneel" aria-pressed="false">Accovacciati <kbd>C</kbd></button><button id="mappa">Mappa <kbd>M</kbd></button><button id="menu">Opzioni <kbd>P</kbd></button></div>
 </div>
-<div id="via"><a id="sito" href="../../gioco.html">← Scegli la mappa</a><h1>Forte Cima Brina</h1><p>Una squadra sale dal fondovalle, l’altra difende la cima con le mitragliatrici. Poi le parti si scambiano. Puoi anche girare per la montagna da solo.</p><div id="carica"><div><i id="barra"></i></div><span id="quanto">Carico la mappa</span></div><div id="scelta" hidden><button id="entra">Battaglia</button><button id="esplora">Esplora da solo</button></div><p id="rec" hidden></p><small id="fonti">Movimenti: CMU Graphics Lab Motion Capture Database (mocap.cs.cmu.edu), creato con fondi NSF EIA-0196217, e Universal Animation Library 2 di Quaternius.</small></div>
+<div id="via"><a id="sito" href="../../gioco.html">← Scegli la mappa</a><h1>Forte Cima Brina</h1><p>I rossi salgono dal fondovalle e conquistano territori, gli azzurri li difendono con le mitragliatrici. In dieci minuti vince chi ne ha di più. Puoi anche girare per la montagna da solo.</p><div id="carica"><div><i id="barra"></i></div><span id="quanto">Carico la mappa</span></div><div id="scelta" hidden><button id="entra">Battaglia</button><button id="esplora">Esplora da solo</button></div><p id="rec" hidden></p><small id="fonti">Movimenti: CMU Graphics Lab Motion Capture Database (mocap.cs.cmu.edu), creato con fondi NSF EIA-0196217, e Universal Animation Library 2 di Quaternius.</small></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="../../js/config.js"></script>
 <script type="module">
 // Codice e immagini di Forte Cima Brina stanno nello spazio privato "gioco" di Supabase (Storage):
 // li può scaricare solo chi ha fatto l'accesso, senza sessione si torna alla pagina di login.
-const VERSIONE='35ac49cdb4973dc78dcfcab1a39a5c29',DATI='31bd864e5b8f7058be394ca065ebaba5',PESI={"gioco.js":1367109,"dati-1.bin":20541401,"dati-2.bin":11996395,"dati-3.bin":26813327,"dati-4.bin":25505040,"dati-5.bin":25788743,"dati-6.bin":23598835,"dati-7.bin":3880965};
+const VERSIONE='40a515a547ec17546308db4bf6d75684',DATI='31bd864e5b8f7058be394ca065ebaba5',PESI={"gioco.js":1366385,"dati-1.bin":20541401,"dati-2.bin":11996395,"dati-3.bin":26813327,"dati-4.bin":25505040,"dati-5.bin":25788743,"dati-6.bin":23598835,"dati-7.bin":3880965};
 const {SUPABASE_URL,SUPABASE_KEY}=window.APP_CONFIG,barra=document.querySelector('#barra'),quanto=document.querySelector('#quanto');
 const db=window.supabase?.createClient(SUPABASE_URL,SUPABASE_KEY);
 const {data}=db?await db.auth.getSession():{data:{session:null}};

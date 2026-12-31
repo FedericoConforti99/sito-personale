@@ -8,3 +8,12 @@
 .gi-copertina:hover .gi-gioca { background: var(--accent-dark); }
 .gi-copertina:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
 .gi-comandi td:first-child { font-weight: 600; white-space: nowrap; }
+.gi-amici { margin: 0 0 28px; padding: 18px 20px 8px; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); }
+.gi-amici h3 { margin: 0 0 4px; }
+.gi-amici p.muted { margin: 0 0 14px; }
+.gi-amici button { width: auto; padding: 11px 24px; }
+.gi-amici input { margin-bottom: 12px; }
+.gi-azioni { display: flex; flex-wrap: wrap; gap: 10px; }
+.gi-entra { padding: 11px 24px; border-radius: 10px; background: var(--soft); color: var(--text); font-weight: 600; text-decoration: none; }
+.gi-entra:hover { background: var(--soft-hover); }
+.gi-amici .error { margin: 10px 0; }

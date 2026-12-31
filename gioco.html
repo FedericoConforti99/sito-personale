@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Gioco: scegli la mappa</title>
   <link rel="stylesheet" href="css/style.css?v=7">
-  <link rel="stylesheet" href="css/gioco.css?v=2">
+  <link rel="stylesheet" href="css/gioco.css?v=3">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="js/config.js"></script>
 </head>
@@ -47,6 +47,21 @@
       </a>
     </div>
 
+    <section class="gi-amici" id="amici">
+      <h3>Gioca con amici</h3>
+      <p class="muted">Manda il link agli amici: entrano senza account e vedono solo il gioco. Si gioca fino a 20, a Forte Cima Brina, Cinder Row e Centrale Valcupa; i posti vuoti li prende il computer. Usa il link anche tu.</p>
+      <button id="am-prendi" type="button">Mostra il link di invito</button>
+      <div id="am-pronto" hidden>
+        <input id="am-link" readonly aria-label="Link di invito">
+        <div class="gi-azioni">
+          <button id="am-copia" type="button">Copia il link</button>
+          <a id="am-entra" class="gi-entra" target="_blank" rel="noopener">Entra nella partita</a>
+          <button id="am-annulla" class="ghost danger" type="button">Annulla e crea un link nuovo</button>
+        </div>
+      </div>
+      <p class="error" id="am-errore" role="status"></p>
+    </section>
+
     <h3>Comandi</h3>
     <div class="table-wrap">
       <table class="gi-comandi">
@@ -68,6 +83,7 @@
   </main>
 
   <script src="js/auth.js?v=2"></script>
+  <script src="js/gioco-amici.js?v=1"></script>
   <script>requireSession().then((s) => { if (s) document.body.style.visibility = "visible"; });</script>
 </body>
 </html>

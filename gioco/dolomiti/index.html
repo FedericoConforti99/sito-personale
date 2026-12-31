@@ -103,7 +103,7 @@ kbd{font:700 14px/1 Grenze,Georgia,serif;border:1.5px solid currentColor;border-
 <script type="module">
 // Codice e immagini di Forte Cima Brina stanno nello spazio privato "gioco" di Supabase (Storage):
 // li può scaricare solo chi ha fatto l'accesso, senza sessione si torna alla pagina di login.
-const VERSIONE='31bd864e5b8f7058be394ca065ebaba5',DATI='31bd864e5b8f7058be394ca065ebaba5',PESI={"gioco.js":1350547,"dati-1.bin":20541401,"dati-2.bin":11996395,"dati-3.bin":26813327,"dati-4.bin":25505040,"dati-5.bin":25788743,"dati-6.bin":23598835,"dati-7.bin":3880965};
+const VERSIONE='35ac49cdb4973dc78dcfcab1a39a5c29',DATI='31bd864e5b8f7058be394ca065ebaba5',PESI={"gioco.js":1367109,"dati-1.bin":20541401,"dati-2.bin":11996395,"dati-3.bin":26813327,"dati-4.bin":25505040,"dati-5.bin":25788743,"dati-6.bin":23598835,"dati-7.bin":3880965};
 const {SUPABASE_URL,SUPABASE_KEY}=window.APP_CONFIG,barra=document.querySelector('#barra'),quanto=document.querySelector('#quanto');
 const db=window.supabase?.createClient(SUPABASE_URL,SUPABASE_KEY);
 const {data}=db?await db.auth.getSession():{data:{session:null}};

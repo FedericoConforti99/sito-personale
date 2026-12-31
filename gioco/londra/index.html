@@ -99,7 +99,7 @@ kbd{font:700 14px/1 Grenze,Georgia,serif;border:1.5px solid currentColor;border-
 <script type="module">
 // Codice e immagini di Cinder Row (Londra) stanno nello spazio privato "gioco" di Supabase (Storage):
 // li può scaricare solo chi ha fatto l'accesso, senza sessione si torna alla pagina di login.
-const VERSIONE='ee340eafde06f375509ca8b71a00a94e',DATI='d481d5d1861ce6d9d69c389f672c57a2',PESI={"gioco.js":1247371,"dati-1.bin":22552972,"dati-2.bin":19277539,"dati-3.bin":25995172,"dati-4.bin":25897861,"dati-5.bin":10366165};
+const VERSIONE='a82871025ed9302957c971bc576ced71',DATI='d481d5d1861ce6d9d69c389f672c57a2',PESI={"gioco.js":1263877,"dati-1.bin":22552972,"dati-2.bin":19277539,"dati-3.bin":25995172,"dati-4.bin":25897861,"dati-5.bin":10366165};
 const {SUPABASE_URL,SUPABASE_KEY}=window.APP_CONFIG,barra=document.querySelector('#barra'),quanto=document.querySelector('#quanto');
 const db=window.supabase?.createClient(SUPABASE_URL,SUPABASE_KEY);
 const {data}=db?await db.auth.getSession():{data:{session:null}};

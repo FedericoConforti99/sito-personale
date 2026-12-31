@@ -99,7 +99,7 @@ kbd{font:700 14px/1 Grenze,Georgia,serif;border:1.5px solid currentColor;border-
 <script type="module">
 // Codice e immagini di Centrale Valcupa stanno nello spazio privato "gioco" di Supabase (Storage):
 // li può scaricare solo chi ha fatto l'accesso, senza sessione si torna alla pagina di login.
-const VERSIONE='0e8c0a7240531e79ec2870c4ce007a23',DATI='cb10558a4ce4a312b11bf048999ad8c6',PESI={"gioco.js":1234079,"dati-1.bin":21817909,"dati-2.bin":10744197,"dati-3.bin":25289104,"dati-4.bin":23769171,"dati-5.bin":3632325};
+const VERSIONE='b7be8ab3cf3382a7e3f20aeada184fd2',DATI='cb10558a4ce4a312b11bf048999ad8c6',PESI={"gioco.js":1250586,"dati-1.bin":21817909,"dati-2.bin":10744197,"dati-3.bin":25289104,"dati-4.bin":23769171,"dati-5.bin":3632325};
 const {SUPABASE_URL,SUPABASE_KEY}=window.APP_CONFIG,barra=document.querySelector('#barra'),quanto=document.querySelector('#quanto');
 const db=window.supabase?.createClient(SUPABASE_URL,SUPABASE_KEY);
 const {data}=db?await db.auth.getSession():{data:{session:null}};

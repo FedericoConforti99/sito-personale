@@ -93,7 +93,7 @@ kbd{font:700 14px/1 Grenze,Georgia,serif;border:1.5px solid currentColor;border-
 <script type="module">
 // Codice e immagini di Porto Nebbia stanno nello spazio privato "gioco" di Supabase (Storage):
 // li può scaricare solo chi ha fatto l'accesso, senza sessione si torna alla pagina di login.
-const VERSIONE='2516097f43312c90ed10683e6ec04d26',DATI='57cc59ca28fddc76f16e24e756ad128b',PESI={"gioco.js":1185724,"dati-1.bin":20861810,"dati-2.bin":24785368,"dati-3.bin":24642402,"dati-4.bin":25151174,"dati-5.bin":5122719};
+const VERSIONE='a23cdd57e0afbc5c79309eed6daef877',DATI='57cc59ca28fddc76f16e24e756ad128b',PESI={"gioco.js":1187984,"dati-1.bin":20861810,"dati-2.bin":24785368,"dati-3.bin":24642402,"dati-4.bin":25151174,"dati-5.bin":5122719};
 const {SUPABASE_URL,SUPABASE_KEY}=window.APP_CONFIG,barra=document.querySelector('#barra'),quanto=document.querySelector('#quanto');
 const db=window.supabase?.createClient(SUPABASE_URL,SUPABASE_KEY);
 const {data}=db?await db.auth.getSession():{data:{session:null}};

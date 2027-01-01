@@ -73,7 +73,7 @@ function dettaglioMotivo(r, m) {
   const a = d.avversaria;
   return `<div class="st-motivo"><p><strong>${esc(perche(m))}.</strong>
     ${d.volte ? `In stagione ${esc(cosa(m.evento))} ${d.volte} ${d.volte === 1 ? "volta" : "volte"} su ${d.giocate}. L'ultima: ${partitaTesto(d.ultima_partita)}.` : `In questa stagione non è mai successo, in ${d.giocate} partite.`}</p>
-    <p>Avversaria: nelle ${a.giocate} partite di ${esc(a.squadra)} la stessa giocata sarebbe passata ${a.prese} volte (${Math.round(100 * a.prese / a.giocate)}%).</p>
+    <p>Avversaria: nelle ${a.giocate} partite di ${esc(a.squadra)} la stessa scommessa sarebbe passata ${a.prese} volte (${Math.round(100 * a.prese / a.giocate)}%).</p>
     <p class="st-ultime-t">Ultime ${d.ultime.length} di ${esc(m.squadra)}</p>
     <ul class="st-ultime">${d.ultime.map((p) => `<li>${partitaTesto(p)}</li>`).join("")}</ul></div>`;
 }
@@ -84,21 +84,39 @@ function dettaglioQuota(r) {
   return `<p>Quota ${dec(r.quota)} su ${esc(r.bookmaker)}, vista il ${quando}. Per andare in pari dovrebbe passare almeno ${Math.ceil(100 / r.quota)} volte su 100.</p>`;
 }
 
-function rigaGiocata(r) {
-  const url = urlSicuro(r.quota_url);
-  const quota = r.quota === null ? "–<small>quota non trovata</small>" : `${dec(r.quota)}<small>${esc(r.bookmaker)}</small>`;
-  const passata = r.esito === "in_attesa" && Date.now() > new Date(r.inizio).getTime() + 2 * 3600e3;
-  const fonte = urlSicuro(r.risultato_url);
+// riga comune a tutte le schede: cosa si punta, perché, quota a destra, esito e dettagli
+function rigaStriscia({ titolo, sotto, quota, fonte, url, classe, esito, dettagli }) {
+  const q = `${quota}<small>${esc(fonte)}</small>`, u = urlSicuro(url);
   return `<div class="st-giocata">
-    <div class="st-cosa">${esc(giocata(r))}<small>${r.motivi.map((m) => esc(perche(m))).join("<br>")}</small></div>
-    ${url && r.quota !== null ? `<a class="st-quota" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${quota}</a>` : `<span class="st-quota">${quota}</span>`}
-    <span class="st-esito ${esc(r.esito)}">${passata ? "Da verificare" : ESITI[r.esito]}</span>
-    <details class="st-dett"><summary>Dettagli</summary>${r.motivi.map((m) => dettaglioMotivo(r, m)).join("")}${dettaglioQuota(r)}
-      ${fonte ? `<p><a href="${esc(fonte)}" target="_blank" rel="noopener noreferrer">Fonte del risultato</a></p>` : ""}</details>
+    <div class="st-cosa">${esc(titolo)}<small>${sotto}</small></div>
+    ${u ? `<a class="st-quota" href="${esc(u)}" target="_blank" rel="noopener noreferrer">${q}</a>` : `<span class="st-quota">${q}</span>`}
+    ${esito ? `<span class="st-esito ${esc(classe || "")}">${esito}</span>` : "<span></span>"}
+    ${dettagli ? `<details class="st-dett"><summary>Dettagli</summary>${dettagli}</details>` : ""}
   </div>`;
 }
+const attesa = (inizio) => (Date.now() > new Date(inizio).getTime() + 2 * 3600e3 ? "Da verificare" : "Da giocare");
 
-function lista(righe) {
+function rigaGiocata(r) {
+  const fonte = urlSicuro(r.risultato_url), c = r.quota !== null;
+  return rigaStriscia({
+    titolo: giocata(r), sotto: r.motivi.map((m) => esc(perche(m))).join("<br>"),
+    quota: c ? dec(r.quota) : "–", fonte: c ? r.bookmaker : "quota non trovata", url: c ? r.quota_url : "",
+    classe: r.esito, esito: r.esito === "in_attesa" ? attesa(r.inizio) : ESITI[r.esito],
+    dettagli: r.motivi.map((m) => dettaglioMotivo(r, m)).join("") + dettaglioQuota(r) +
+      (fonte ? `<p><a href="${esc(fonte)}" target="_blank" rel="noopener noreferrer">Fonte del risultato</a></p>` : ""),
+  });
+}
+
+// strisce con quota e senza, in due elenchi con la stessa forma
+function elenchi(righe, riga) {
+  const con = righe.filter((r) => r.quota !== null), senza = righe.filter((r) => r.quota === null);
+  if (!righe.length) return `<p class="muted">Nessuna striscia per questa scelta.</p>`;
+  if (!con.length) return lista(senza, riga);
+  return lista(con, riga) +
+    (senza.length ? `<h3 class="st-titolo">Quota non trovata</h3><p class="muted st-sotto">${senza.length === 1 ? "1 striscia, fuori" : `${senza.length} strisce, fuori`} dal saldo</p>${lista(senza, riga)}` : "");
+}
+
+function lista(righe, riga = rigaGiocata) {
   const giorni = new Map();
   for (const r of righe) {
     const g = giorno(r.inizio), p = `${r.lega}|${r.casa}|${r.ospite}`;
@@ -112,7 +130,7 @@ function lista(righe) {
       const r = rr[0], finita = r.gol_casa !== null && r.gol_ospite !== null;
       return `<div class="st-partita"><span class="st-ora">${ora(r.inizio)}</span><div>
         <div class="st-squadre">${esc(r.casa)} ${finita ? `<span class="st-ris">${r.gol_casa}-${r.gol_ospite}</span>` : "–"} ${esc(r.ospite)}<small>${esc(nomeLega(r.lega))}</small></div>
-        ${rr.map(rigaGiocata).join("")}</div></div>`;
+        ${rr.map(riga).join("")}</div></div>`;
     }).join("")).join("")}</div>`;
 }
 
@@ -127,7 +145,7 @@ function riepilogo(righe) {
     return r.length ? `<div class="table-wrap"><table class="st-tab"><thead><tr><th>${titolo}</th><th>Prese</th><th>Saldo</th></tr></thead><tbody>${r.map(([n, c]) =>
       `<tr><td>${esc(n)}</td><td>${c.prese} su ${c.chiuse}</td><td>${euro(c.saldo)}</td></tr>`).join("")}</tbody></table></div>` : "";
   };
-  const t = tab("Tipo di giocata", Object.keys(TIPI), (k) => TIPI[k], (x) => tipo(x.mercato)) +
+  const t = tab("Tipo di scommessa", Object.keys(TIPI), (k) => TIPI[k], (x) => tipo(x.mercato)) +
     tab("Campionato", Object.keys(LEGHE), nomeLega, (x) => x.lega);
   return t ? `<h3 class="st-titolo">Com'è andata finora</h3><div class="st-tabelle">${t}</div>` : "";
 }
@@ -142,22 +160,19 @@ function disegna() {
   const aperte = conQuota.filter((r) => r.esito === "in_attesa").length;
   const leghe = Object.keys(LEGHE).filter((l) => ultima.some((r) => r.lega === l));
   const mostra = ultima.filter((r) => (!fLega || r.lega === fLega) && (!fTipo || tipo(r.mercato) === fTipo));
-  const con = mostra.filter((r) => r.quota !== null), senza = mostra.filter((r) => r.quota === null);
   const opz = (v, n, sel) => `<option value="${esc(v)}"${v === sel ? " selected" : ""}>${esc(n)}</option>`;
   box.innerHTML = `<div class="st-tiles">
-      ${tile("Questa settimana", u.chiuse ? `${u.prese} su ${u.chiuse}` : conQuota.length, u.chiuse ? `indovinate${aperte ? `, ${aperte} in attesa` : ""}` : "giocate in attesa")}
+      ${tile("Questa settimana", u.chiuse ? `${u.prese} su ${u.chiuse}` : conQuota.length, u.chiuse ? `indovinate${aperte ? `, ${aperte} in attesa` : ""}` : "scommesse in attesa")}
       ${tile("Dall'inizio", t.chiuse ? `${t.prese} su ${t.chiuse}` : "–", t.chiuse ? `indovinate (${Math.round(100 * t.prese / t.chiuse)}%)` : "prima verifica domenica")}
-      ${tile("Saldo", t.chiuse ? euro(t.saldo) : "–", "con 1 € a giocata")}
+      ${tile("Saldo", t.chiuse ? euro(t.saldo) : "–", "con 1 € a scommessa")}
     </div>
-    <h3 class="st-titolo">Giocate della settimana</h3>
+    <h3 class="st-titolo">Esiti e gol della settimana</h3>
     <p class="muted st-sotto">Ricerca del ${dataLunga(ricerche[0])}, ${leghe.length} campionati con partite e strisce</p>
     <div class="st-filtri">
       <label>Campionato<select id="f-lega">${opz("", "Tutti", fLega)}${leghe.map((l) => opz(l, nomeLega(l), fLega)).join("")}</select></label>
-      <label>Tipo di giocata<select id="f-tipo">${opz("", "Tutte", fTipo)}${Object.entries(TIPI).map(([k, n]) => opz(k, n, fTipo)).join("")}</select></label>
+      <label>Tipo di scommessa<select id="f-tipo">${opz("", "Tutte", fTipo)}${Object.entries(TIPI).map(([k, n]) => opz(k, n, fTipo)).join("")}</select></label>
     </div>
-    ${senza.length ? `<p class="muted st-sotto">${con.length} con quota, ${senza.length} con quota non trovata (più sotto).</p>` : ""}
-    ${con.length ? lista(con) : `<p class="muted">Nessuna giocata con quota per questa scelta.</p>`}
-    ${senza.length ? `<h3 class="st-titolo">Quota non trovata</h3><p class="muted st-sotto">${senza.length === 1 ? "1 striscia, fuori" : `${senza.length} strisce, fuori`} dai conti</p>${lista(senza)}` : ""}
+    ${elenchi(mostra, rigaGiocata)}
     ${riepilogo(tutte)}
     ${ricerche.length > 1 ? `<h3 class="st-titolo">Settimane precedenti</h3>` + ricerche.slice(1).map((d) => {
       const c = conti(di(d));

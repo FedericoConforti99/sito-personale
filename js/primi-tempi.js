@@ -20,33 +20,40 @@ const PT_TIPI = { primo: "Solo primo tempo", avanti: "Quando è avanti all’int
 const PT_AMBITI = { "": "Tutti", tutte: "In casa e fuori", casa: "Solo in casa", trasferta: "Solo in trasferta" };
 const ptTipo = (ev) => (ev.startsWith("avanti") ? "avanti" : ev.startsWith("sotto") ? "sotto" : "primo");
 
-function ptEsito(x) {
-  if (!x.esito) return `<span class="st-esito">${Date.now() > new Date(x.partita.inizio).getTime() + 2 * 3600e3 ? "Da verificare" : "Da giocare"}</span>`;
-  const [c1, o1, c, o] = x.finale;
-  const testo = { continua: "✓ Continua", interrotta: "✗ Interrotta", non_vale: "Situazione non capitata" }[x.esito];
-  return `<span class="st-esito ${{ continua: "presa", interrotta: "persa" }[x.esito] || ""}">${testo} (${c1}-${o1}, finale ${c}-${o})</span>`;
+// titolo: la scommessa, con il nome della squadra quando serve
+function ptTitolo(x) {
+  const g = (x.giocata || "").replace(" 1T", "");
+  const chi = g.startsWith("1") ? x.casa : x.ospite;
+  if (g === "12") return "Niente pareggio nel primo tempo (12)";
+  if (g === "1X" || g === "X2") return `${g === "1X" ? x.casa : x.ospite} vince o pareggia il primo tempo (${g})`;
+  if (g === "1" || g === "2") return `${chi} vince il primo tempo (${g})`;
+  if (g === "X") return "Pareggio nel primo tempo (X)";
+  if (g) return `${g} primo tempo`;
+  const avv = x.nome === x.casa ? x.ospite : x.casa;
+  return { avanti_vince: `${x.nome} vince, se è avanti all’intervallo`, avanti_nonperde: `${x.nome} vince o pareggia, se è avanti all’intervallo`,
+    sotto_perde: `${avv} vince, se è avanti all’intervallo`, sotto_nonvince: `${avv} vince o pareggia, se è avanti all’intervallo` }[x.evento];
 }
 
 function ptRiga(x) {
-  const dove = { tutte: "", casa: "In casa ", trasferta: "In trasferta " }[x.ambito];
-  const testo = `${dove}${PT_EVENTI[x.evento]}`.replace(/^./, (c) => c.toUpperCase());
+  const dove = { tutte: "", casa: "in casa ", trasferta: "in trasferta " }[x.ambito];
   const volte = ptTipo(x.evento) === "primo" ? `da ${x.partite} partite` : `nelle ultime ${x.partite} volte`;
-  const giocata = !x.giocata ? "Nessuna quota prima della partita: si può giocare solo dopo l’intervallo"
-    : `Giocata: ${esc(x.giocata.replace(" 1T", ""))} primo tempo, ${x.quota ? `<a href="${esc(urlSicuro(x.quota.url) || "#")}" target="_blank" rel="noopener noreferrer"><strong>quota ${dec(x.quota.quota)}</strong> (${esc(x.quota.bookmaker)})</a>` : "quota non trovata"}`;
-  return `<div class="ca-riga"><div class="ca-testa"><div><strong>${esc(x.nome)}</strong>
-    <small>${esc(x.partita.casa)} – ${esc(x.partita.ospite)}, ${quando(x.partita)} · ${esc(nomeLega(x.lega))}</small></div>${ptEsito(x)}</div>
-    <ul class="st-strisce"><li>${testo}, ${volte}</li><li class="muted">${giocata}. In media succede nel ${pt.medie[x.evento][x.ambito]}% dei casi.</li></ul>
-    <details class="st-dett"><summary>Ultime ${x.ultime.length} partite contate</summary><ul class="st-ultime">${x.ultime.map(([d, c, o, c1, o1, gc, go]) =>
-      `<li>${dataBreve(d)}, ${esc(c)}–${esc(o)}: ${c1}-${o1} all’intervallo, ${gc}-${go} finale</li>`).join("")}</ul>
-      <p class="muted">${x.ultima ? `Ultima volta che non è andata così: ${dataLunga(x.ultima)}.` : "Dall’inizio della scorsa stagione è andata sempre così."}</p></details></div>`;
+  return rigaStriscia({
+    titolo: ptTitolo(x),
+    sotto: `${esc(x.nome)}: ${dove}${PT_EVENTI[x.evento]}, ${volte}${x.finale ? `<br>Primo tempo finito ${x.finale[0]}-${x.finale[1]}` : ""}`,
+    ...quotaStriscia(x, x.giocata ? "quota non trovata" : "solo dal vivo"), ...esitoStriscia(x),
+    dettagli: `<p>In media, tra tutte le squadre, succede nel ${pt.medie[x.evento][x.ambito]}% dei casi. ${x.ultima ? `Per ${esc(x.nome)} l’ultima volta che non è andata così è il ${dataLunga(x.ultima)}.` : "Dall’inizio della scorsa stagione è andata sempre così."}</p>
+      <p class="st-ultime-t">Ultime ${x.ultime.length} partite contate</p><ul class="st-ultime">${x.ultime.map(([d, c, o, c1, o1, gc, go]) =>
+      `<li>${dataBreve(d)}, ${esc(c)}–${esc(o)}: ${c1}-${o1} all’intervallo, ${gc}-${go} finale</li>`).join("")}</ul>`,
+  });
 }
 
 function disegnaPrimiTempi() {
   const righe = pt.strisce.filter((x) => ptTipo(x.evento) === pTipo && (!pAmbito || x.ambito === pAmbito) && (!pLega || x.lega === pLega));
+  const ptLista = perLista(righe).map((x) => (x.finale ? { ...x, gol_casa: x.finale[2], gol_ospite: x.finale[3] } : x));
   document.getElementById("sez-primi-tempi").innerHTML = `<h3 class="st-titolo">Strisce sui primi tempi</h3>
-    <p class="muted st-sotto">Ricerca del ${dataLunga(pt.ricerca)}. ${righe.length === 1 ? "1 striscia" : `${righe.length} strisce`}, dalla più lunga.</p>
+    <p class="muted st-sotto">Ricerca del ${dataLunga(pt.ricerca)}. ${righe.length === 1 ? "1 striscia" : `${righe.length} strisce`}${pTipo === "primo" ? "" : ". Si possono giocare solo dopo l’intervallo, quindi non c’è una quota prima della partita"}.</p>
     <div class="st-filtri">${scelta("p-tipo", "Tipo", Object.entries(PT_TIPI), pTipo)}${scelta("p-ambito", "Dove", Object.entries(PT_AMBITI), pAmbito)}${scelta("p-lega", "Campionato", vociLeghe(pt.strisce), pLega)}</div>
-    ${righe.length ? `<div class="st-lista">${righe.map(ptRiga).join("")}</div>` : `<p class="muted">Nessuna striscia per questa scelta.</p>`}`;
+    ${!righe.length || pTipo === "primo" ? elenchi(ptLista, ptRiga) : lista(ptLista, ptRiga)}`;
   collega("p-tipo", (v) => { pTipo = v; disegnaPrimiTempi(); });
   collega("p-ambito", (v) => { pAmbito = v; disegnaPrimiTempi(); });
   collega("p-lega", (v) => { pLega = v; disegnaPrimiTempi(); });

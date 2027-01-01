@@ -1,4 +1,4 @@
-// Strisce: legge public.strisce_scommesse (RLS: solo le proprie righe, sola lettura).
+// Strisce: legge public.strisce_giocate (RLS: solo le proprie righe, sola lettura).
 // Le righe le scrive la ricerca del mercoledì; la domenica arrivano i gol e l'esito si calcola nel database.
 const LEGHE = {
   I1: "Serie A", I2: "Serie B", E0: "Premier League", E1: "Championship", E2: "League One", E3: "League Two", EC: "National League",
@@ -177,7 +177,7 @@ function disegna() {
 async function leggiTutto() {
   const righe = [];
   for (let da = 0; ; da += 1000) {
-    const { data, error } = await db.from("strisce_scommesse")
+    const { data, error } = await db.from("strisce_giocate")
       .select("id, ricerca, lega, casa, ospite, inizio, mercato, quota, bookmaker, quota_url, quota_rilevata_il, motivi, risultato_url, gol_casa, gol_ospite, esito")
       .order("inizio").order("id").range(da, da + 999);
     if (error) throw error;

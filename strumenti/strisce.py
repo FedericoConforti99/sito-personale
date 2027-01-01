@@ -85,7 +85,7 @@ def scarica(lega, st):
     return list(leggi_csv(lega, testo(f"mmz4281/{st}/{lega}.csv")))
 
 
-def calendario():
+def calendario(extra=None):
     """Prossime partite: {(lega, squadra): [partite in ordine]}. Gli orari del sito sono inglesi."""
     out = {}
     for percorso, lega, casa, ospite in (("fixtures.csv", "Div", "HomeTeam", "AwayTeam"), ("new_league_fixtures.csv", "Country", "Home", "Away")):
@@ -97,6 +97,14 @@ def calendario():
             p = {"casa": r[casa].strip(), "ospite": r[ospite].strip(), "inizio": q.astimezone(ZoneInfo("Europe/Rome")).isoformat()}
             for sq in (p["casa"], p["ospite"]):
                 out.setdefault((lg, sq), []).append(p)
+    if extra:
+        for r in csv.reader(open(extra, encoding="utf-8")):
+            if r:
+                lg, inizio, casa, ospite = [x.strip() for x in r]
+                p = {"casa": casa, "ospite": ospite, "inizio": dt.datetime.fromisoformat(inizio).replace(tzinfo=ZoneInfo("Europe/Rome")).isoformat()}
+                for sq in (casa, ospite):
+                    if not any((q["casa"], q["ospite"]) == (casa, ospite) for q in out.get((lg, sq), [])):
+                        out.setdefault((lg, sq), []).append(p)
     for pp in out.values():
         pp.sort(key=lambda p: p["inizio"])
     return out
@@ -171,6 +179,7 @@ def main():
     ap.add_argument("--extra")
     ap.add_argument("--risultati")
     ap.add_argument("--fino")
+    ap.add_argument("--calendario", help="con --fino: partite in più, righe lega,AAAA-MM-GGTHH:MM (ora italiana),casa,ospite")
     ap.add_argument("--dati", help="con --fino: salva i dettagli per la pagina (dati/strisce-AAAA-MM-GG.json)")
     ap.add_argument("--min", type=int, default=10)
     a = ap.parse_args()
@@ -202,7 +211,7 @@ def main():
     else:
         out = strisce(partite.values(), a.min)
         if a.fino:
-            cal, adesso, scelte = calendario(), dt.datetime.now(dt.timezone.utc), []
+            cal, adesso, scelte = calendario(a.calendario), dt.datetime.now(dt.timezone.utc), []
             for x in out:
                 prossime = [p for p in cal.get((x["lega"], x["squadra"]), []) if dt.datetime.fromisoformat(p["inizio"]) > adesso]
                 if prossime and prossime[0]["inizio"][:10] <= a.fino:

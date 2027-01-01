@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Strisce</title>
   <link rel="stylesheet" href="css/style.css?v=6">
-  <link rel="stylesheet" href="css/strisce.css?v=2">
+  <link rel="stylesheet" href="css/strisce.css?v=3">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="js/config.js"></script>
 </head>
@@ -19,19 +19,29 @@
     <h2>Strisce</h2>
     <p class="muted">Eventi che a una squadra non capitano da almeno 10 partite di campionato, con la quota per puntare che la striscia continui.</p>
 
+    <nav class="st-schede" id="schede" aria-label="Sezioni">
+      <a href="#giocate">Giocate</a>
+      <a href="#cartellini">Cartellini</a>
+      <a href="#arbitri">Arbitri</a>
+    </nav>
+
     <p class="error" id="errore" role="alert"></p>
     <div id="contenuto"></div>
+    <div id="sez-cartellini" hidden></div>
+    <div id="sez-arbitri" hidden></div>
 
     <details class="st-aiuto">
       <summary>Come funziona</summary>
       <p>Ogni mercoledì si guardano 32 campionati, contando solo le partite di questa stagione: vittoria, pareggio, sconfitta, over e under 1,5 / 2,5 / 3,5, gol, no gol e multigol. Se un evento manca da almeno 10 partite, qui trovi la giocata opposta nella prossima partita della squadra, fino alla domenica sera. La domenica, a partite finite, si segna com'è andata.</p>
       <p>Per i multigol la striscia è al contrario: i gol totali restano sempre dentro l'intervallo da almeno 10 partite. Se ne valgono più d'uno, si tiene il più stretto. Le strisce senza quota sono elencate a parte e non entrano nei conti.</p>
       <p>Una striscia lunga non rende più probabile che continui: il bookmaker la conosce e ne tiene già conto nella quota. Il saldo dice quanto avresti vinto o perso puntando 1 € su ogni giocata.</p>
+      <p>Cartellini e arbitri hanno solo statistiche, senza quote, e non entrano nel saldo. I gialli sono la somma delle due squadre, se non è scritto altro. Le strisce partono da almeno 3 gialli o da al massimo 5: fuori da questi limiti sarebbero quasi tutte. I cartellini ci sono per 22 campionati, gli arbitri per Serie A, Inghilterra e Scozia, contando anche la stagione scorsa. Per la Serie A le partite degli arbitri vengono da copie di altri siti e qualcuna può mancare.</p>
       <p>Le quote sono quelle viste al momento della ricerca e possono cambiare.</p>
     </details>
   </main>
 
   <script src="js/auth.js?v=2"></script>
   <script src="js/strisce.js?v=3"></script>
+  <script src="js/cartellini.js?v=1"></script>
 </body>
 </html>

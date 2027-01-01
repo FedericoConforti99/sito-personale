@@ -94,7 +94,7 @@ def calendario(extra=None):
             if lg not in LEGHE + ALTRE or not r.get(casa):
                 continue
             q = dt.datetime.fromisoformat(f"{giorno(r['Date'])}T{(r.get('Time') or '12:00').strip()}").replace(tzinfo=ZoneInfo("Europe/London"))
-            p = {"casa": r[casa].strip(), "ospite": r[ospite].strip(), "inizio": q.astimezone(ZoneInfo("Europe/Rome")).isoformat()}
+            p = {"casa": r[casa].strip(), "ospite": r[ospite].strip(), "inizio": q.astimezone(ZoneInfo("Europe/Rome")).isoformat(), "arbitro": (r.get("Referee") or "").strip() or None}
             for sq in (p["casa"], p["ospite"]):
                 out.setdefault((lg, sq), []).append(p)
     if extra:

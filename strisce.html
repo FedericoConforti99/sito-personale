@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Strisce</title>
+  <link rel="stylesheet" href="css/style.css?v=6">
+  <link rel="stylesheet" href="css/strisce.css?v=1">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/config.js"></script>
+</head>
+<body style="visibility:hidden">
+  <header class="top">
+    <a class="back" href="home.html">← Home</a>
+    <a class="avatar" href="profilo.html" aria-label="Il mio profilo"></a>
+  </header>
+
+  <main class="wide">
+    <h2>Strisce</h2>
+    <p class="muted">Eventi che a una squadra non capitano da almeno 10 partite di campionato, con la quota per puntare che la striscia continui.</p>
+
+    <p class="error" id="errore" role="alert"></p>
+    <div id="contenuto"></div>
+
+    <details class="st-aiuto">
+      <summary>Come funziona</summary>
+      <p>Ogni mercoledì si guardano i cinque campionati principali, contando solo le partite di questa stagione: vittoria, pareggio, sconfitta, over e under 1,5 / 2,5 / 3,5, gol e no gol. Se un evento manca da almeno 10 partite, qui trovi la giocata opposta nella prossima partita della squadra, fino alla domenica sera. La domenica, a partite finite, si segna com'è andata.</p>
+      <p>Una striscia lunga non rende più probabile che continui: il bookmaker la conosce e ne tiene già conto nella quota. Il saldo dice quanto avresti vinto o perso puntando 1 € su ogni giocata.</p>
+      <p>Le quote sono quelle viste al momento della ricerca e possono cambiare.</p>
+    </details>
+  </main>
+
+  <script src="js/auth.js?v=2"></script>
+  <script src="js/strisce.js?v=1"></script>
+</body>
+</html>

@@ -15,6 +15,14 @@ function testoStriscia(x) {
   return `${x.verso === "almeno" ? "Almeno" : "Al massimo"} ${x.linea} ${gialli}${di} da ${x.partite} partite`;
 }
 
+// la giocata che la striscia continui: sui cartellini non c'è ancora una fonte con le quote
+function giocataCart(x) {
+  const rosso = x.cosa === "rossi";
+  const cosa = rosso ? (x.verso === "massimo" ? "nessun rosso" : "almeno un rosso")
+    : `${x.verso === "almeno" ? `Over ${x.linea - 1},5` : `Under ${x.linea},5`} gialli${x.cosa === "gialli_squadra" ? ` ${esc(x.nome)}` : ""}`;
+  return `Giocata: ${cosa}, ${x.quota ? `quota ${dec(x.quota.quota)} (${esc(x.quota.bookmaker)})` : "quota non trovata"}`;
+}
+
 function esitoCart(x) {
   if (!x.esito) return `<span class="st-esito">${Date.now() > new Date(x.partita.inizio).getTime() + 2 * 3600e3 ? "Da verificare" : "Da giocare"}</span>`;
   const [gc, go, rc, ro] = x.finale;
@@ -39,7 +47,7 @@ function disegnaCartellini() {
     <p class="muted st-sotto">Ricerca del ${dataLunga(cart.ricerca)}. Solo squadre con una partita in arrivo.</p>
     <div class="st-filtri">${scelta("c-cosa", "Cartellini", Object.entries(COSE), cCosa)}${scelta("c-lega", "Campionato", vociLeghe(cart.squadre), cLega)}</div>
     ${righe.length ? `<div class="st-lista">${righe.map((x) => `<div class="ca-riga"><div class="ca-testa"><div><strong>${esc(x.nome)}: ${testoStriscia(x).replace(/^./, (c) => c.toLowerCase())}</strong>
-      <small>${esc(x.partita.casa)} – ${esc(x.partita.ospite)}, ${quando(x.partita)} · ${esc(nomeLega(x.lega))}</small></div>${esitoCart(x)}</div>${ultimeCart(x.ultime)}</div>`).join("")}</div>`
+      <small>${esc(x.partita.casa)} – ${esc(x.partita.ospite)}, ${quando(x.partita)} · ${esc(nomeLega(x.lega))}</small></div>${esitoCart(x)}</div><p class="muted st-sotto">${giocataCart(x)}</p>${ultimeCart(x.ultime)}</div>`).join("")}</div>`
       : `<p class="muted">Nessuna striscia per questa scelta.</p>`}
     <h3 class="st-titolo">Medie per squadra</h3>
     <p class="muted st-sotto">${cLega ? esc(nomeLega(cLega)) : "Le 20 squadre con più gialli a partita, in tutti i campionati"}, stagione in corso</p>
@@ -57,7 +65,7 @@ function disegnaArbitri() {
   const riga = (a) => `<div class="ca-riga"><div class="ca-testa"><div><strong>${esc(a.nome)}</strong>
       <small>Arbitra ${esc(a.partita.casa)} – ${esc(a.partita.ospite)}, ${quando(a.partita)} · ${esc(nomeLega(a.lega))}</small></div>
       <div class="ca-num">${dec1(a.gialli)}<small>gialli a partita</small></div></div>
-      ${a.s.length ? `<ul class="st-strisce">${a.s.map((x) => `<li>${testoStriscia(x)} ${x.esito ? esitoCart(x) : ""}</li>`).join("")}</ul>` : ""}
+      ${a.s.length ? `<ul class="st-strisce">${a.s.map((x) => `<li>${testoStriscia(x)} ${x.esito ? esitoCart(x) : ""}<br><span class="muted">${giocataCart(x)}</span></li>`).join("")}</ul>` : ""}
       ${a.note ? ultimeCart(a.ultime) : `<p class="muted st-sotto">Nessuna partita precedente trovata.</p>`}</div>`;
   const con = righe.filter((a) => a.s.length).sort((a, b) => Math.max(...b.s.map((x) => x.partite)) - Math.max(...a.s.map((x) => x.partite)));
   const senza = righe.filter((a) => !a.s.length);

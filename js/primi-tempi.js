@@ -31,8 +31,8 @@ function ptRiga(x) {
   const dove = { tutte: "", casa: "In casa ", trasferta: "In trasferta " }[x.ambito];
   const testo = `${dove}${PT_EVENTI[x.evento]}`.replace(/^./, (c) => c.toUpperCase());
   const volte = ptTipo(x.evento) === "primo" ? `da ${x.partite} partite` : `nelle ultime ${x.partite} volte`;
-  const giocata = !x.giocata ? "Giocabile solo a partita iniziata"
-    : `Giocata: ${esc(x.giocata.replace(" 1T", ""))} primo tempo, ${x.quota ? `quota ${dec(x.quota.quota)} (${esc(x.quota.bookmaker)})` : "quota non trovata"}`;
+  const giocata = !x.giocata ? "Nessuna quota prima della partita: si può giocare solo dopo l’intervallo"
+    : `Giocata: ${esc(x.giocata.replace(" 1T", ""))} primo tempo, ${x.quota ? `<a href="${esc(urlSicuro(x.quota.url) || "#")}" target="_blank" rel="noopener noreferrer"><strong>quota ${dec(x.quota.quota)}</strong> (${esc(x.quota.bookmaker)})</a>` : "quota non trovata"}`;
   return `<div class="ca-riga"><div class="ca-testa"><div><strong>${esc(x.nome)}</strong>
     <small>${esc(x.partita.casa)} – ${esc(x.partita.ospite)}, ${quando(x.partita)} · ${esc(nomeLega(x.lega))}</small></div>${ptEsito(x)}</div>
     <ul class="st-strisce"><li>${testo}, ${volte}</li><li class="muted">${giocata}. In media succede nel ${pt.medie[x.evento][x.ambito]}% dei casi.</li></ul>

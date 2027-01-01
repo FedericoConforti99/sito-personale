@@ -86,7 +86,7 @@ function dettaglioQuota(r) {
 
 function rigaGiocata(r) {
   const url = urlSicuro(r.quota_url);
-  const quota = r.quota === null ? "–<small>senza quota</small>" : `${dec(r.quota)}<small>${esc(r.bookmaker)}</small>`;
+  const quota = r.quota === null ? "–<small>quota non trovata</small>" : `${dec(r.quota)}<small>${esc(r.bookmaker)}</small>`;
   const passata = r.esito === "in_attesa" && Date.now() > new Date(r.inizio).getTime() + 2 * 3600e3;
   const fonte = urlSicuro(r.risultato_url);
   return `<div class="st-giocata">
@@ -155,8 +155,9 @@ function disegna() {
       <label>Campionato<select id="f-lega">${opz("", "Tutti", fLega)}${leghe.map((l) => opz(l, nomeLega(l), fLega)).join("")}</select></label>
       <label>Tipo di giocata<select id="f-tipo">${opz("", "Tutte", fTipo)}${Object.entries(TIPI).map(([k, n]) => opz(k, n, fTipo)).join("")}</select></label>
     </div>
+    ${senza.length ? `<p class="muted st-sotto">${con.length} con quota, ${senza.length} con quota non trovata (più sotto).</p>` : ""}
     ${con.length ? lista(con) : `<p class="muted">Nessuna giocata con quota per questa scelta.</p>`}
-    ${senza.length ? `<details class="st-passata"><summary>Strisce senza quota<span>${senza.length}, fuori dai conti</span></summary>${lista(senza)}</details>` : ""}
+    ${senza.length ? `<h3 class="st-titolo">Quota non trovata</h3><p class="muted st-sotto">${senza.length === 1 ? "1 striscia, fuori" : `${senza.length} strisce, fuori`} dai conti</p>${lista(senza)}` : ""}
     ${riepilogo(tutte)}
     ${ricerche.length > 1 ? `<h3 class="st-titolo">Settimane precedenti</h3>` + ricerche.slice(1).map((d) => {
       const c = conti(di(d));

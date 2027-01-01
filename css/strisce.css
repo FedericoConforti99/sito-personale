@@ -30,6 +30,20 @@ a.st-quota:hover small { text-decoration: underline; }
 .st-passata > summary span { color: var(--muted); font-variant-numeric: tabular-nums; }
 .st-passata .st-lista { margin: 0; border: 0; border-top: 1px solid var(--line); border-radius: 0; }
 
+.st-dett { grid-column: 1 / -1; font-size: 0.86rem; line-height: 1.5; }
+.st-dett > summary { cursor: pointer; color: var(--accent-dark); font-size: 0.82rem; width: max-content; padding: 4px 0; }
+.st-dett p { margin: 4px 0; }
+.st-motivo { border-left: 2px solid var(--line); padding-left: 12px; margin: 6px 0 10px; }
+.st-dett .st-ultime-t { color: var(--muted); margin-top: 8px; }
+.st-ultime { margin: 2px 0 0; padding: 0; list-style: none; columns: 2; column-gap: 24px; font-variant-numeric: tabular-nums; }
+.st-ultime li { break-inside: avoid; }
+
+.st-filtri { display: flex; flex-wrap: wrap; gap: 10px 14px; margin-top: 14px; }
+.st-filtri label { flex: 1 1 200px; max-width: 300px; margin: 0; }
+.st-filtri select { margin: 4px 0 0; }
+.st-tabelle { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; align-items: start; margin-top: 12px; }
+.st-tab td:not(:first-child), .st-tab th:not(:first-child) { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+
 .st-aiuto { margin-top: 36px; font-size: 0.88rem; color: var(--muted); line-height: 1.55; }
 .st-aiuto summary { cursor: pointer; color: var(--accent-dark); font-weight: 500; }
 
@@ -39,4 +53,5 @@ a.st-quota:hover small { text-decoration: underline; }
   .st-giocata { grid-template-columns: minmax(0, 1fr) auto; }
   .st-esito { grid-column: 1 / -1; justify-self: start; }
   .st-tiles { grid-template-columns: 1fr 1fr; }
+  .st-ultime { columns: 1; }
 }

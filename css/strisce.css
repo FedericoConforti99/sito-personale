@@ -57,7 +57,7 @@ a.st-quota:hover small { text-decoration: underline; }
 }
 
 /* schede, cartellini e arbitri */
-.st-schede { display: flex; gap: 22px; border-bottom: 1px solid var(--line); margin: 18px 0 4px; }
+.st-schede { display: flex; gap: 22px; overflow-x: auto; white-space: nowrap; border-bottom: 1px solid var(--line); margin: 18px 0 4px; }
 .st-schede a { padding: 10px 0; color: var(--muted); text-decoration: none; font-weight: 500; font-size: 0.95rem; border-bottom: 2px solid transparent; margin-bottom: -1px; }
 .st-schede a.active { color: var(--text); border-bottom-color: var(--accent); }
 .ca-riga { padding: 13px 18px; border-bottom: 1px solid var(--line); }
@@ -68,3 +68,4 @@ a.st-quota:hover small { text-decoration: underline; }
 .ca-num small { font-weight: 400; } .ca-num { text-align: right; white-space: nowrap; font-weight: 600; font-variant-numeric: tabular-nums; }
 .ca-riga .st-strisce { margin: 6px 0 0; padding: 0; list-style: none; font-size: 0.9rem; }
 @media (max-width: 560px) { .ca-riga { padding: 13px 14px; } }
+@media (max-width: 420px) { .st-schede { gap: 16px; } .st-schede a { font-size: 0.9rem; } }

@@ -1,6 +1,6 @@
 // Cartellini e arbitri: file statici dati/cartellini-<data>.json, solo statistiche pubbliche di campionato.
 // Usa le funzioni di strisce.js (esc, nomeLega, giorno, ora, dataBreve, dec).
-const SEZIONI = { giocate: "contenuto", cartellini: "sez-cartellini", arbitri: "sez-arbitri" };
+const SEZIONI = { giocate: "contenuto", "primi-tempi": "sez-primi-tempi", cartellini: "sez-cartellini", arbitri: "sez-arbitri" };
 let cart = null, cLega = "", cCosa = "gialli", aLega = "";
 const COSE = { gialli: "Gialli nella partita", gialli_squadra: "Gialli della squadra", rossi: "Nessun rosso" };
 
@@ -69,15 +69,19 @@ function disegnaArbitri() {
   collega("a-lega", (v) => { aLega = v; disegnaArbitri(); });
 }
 
-async function caricaCartellini() {
-  if (cart) return;
+async function leggiUltimo(tipo) {
   const leggi = async (f) => {
     const r = await fetch(`dati/${f}`, { cache: "no-cache" });
     if (!r.ok) throw new Error(`${f}: ${r.status}`);
     return r.json();
   };
-  const date = await leggi("cartellini-indice.json");
-  cart = await leggi(`cartellini-${date[0]}.json`);
+  const date = await leggi(`${tipo}-indice.json`);
+  return leggi(`${tipo}-${date[0]}.json`);
+}
+
+async function caricaCartellini() {
+  if (cart) return;
+  cart = await leggiUltimo("cartellini");
   disegnaCartellini();
   disegnaArbitri();
 }
@@ -88,10 +92,10 @@ async function vaiA() {
   document.querySelectorAll("#schede a").forEach((a) => a.classList.toggle("active", a.getAttribute("href") === `#${nome}`));
   window.scrollTo(0, 0);
   if (nome === "giocate") return;
-  try { await caricaCartellini(); } catch (e) {
+  try { await (nome === "primi-tempi" ? caricaPrimiTempi() : caricaCartellini()); } catch (e) {
     console.error(e);
-    document.getElementById("errore").textContent = "Non riesco a leggere i cartellini. Ricarica la pagina.";
+    document.getElementById("errore").textContent = "Non riesco a leggere i dati. Ricarica la pagina.";
   }
 }
 window.addEventListener("hashchange", vaiA);
-vaiA();
+window.addEventListener("DOMContentLoaded", vaiA);
